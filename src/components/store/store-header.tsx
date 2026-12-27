@@ -36,7 +36,6 @@ export function StoreHeader({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const [mounted, setMounted] = useState(false);
-  const openCart = useCartStore((s) => s.openCart);
   const storeCount = useCartStore((s) =>
     s.items.reduce((sum, i) => sum + i.qty, 0),
   );
@@ -130,11 +129,10 @@ export function StoreHeader({
             <User className="h-5 w-5" />
           </Link>
 
-          <button
-            type="button"
-            onClick={openCart}
+          <Link
+            href="/checkout"
             className="relative rounded-md p-2 text-espresso hover:bg-secondary"
-            aria-label="Open cart"
+            aria-label="Go to checkout"
           >
             <ShoppingBag className="h-5 w-5" />
             {displayCount > 0 ? (
@@ -142,7 +140,7 @@ export function StoreHeader({
                 {displayCount}
               </span>
             ) : null}
-          </button>
+          </Link>
         </div>
       </div>
 
