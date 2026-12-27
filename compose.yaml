@@ -1,0 +1,42 @@
+services:
+  # PostgreSQL database
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: prisma_learn
+    ports:
+      - "127.0.0.1:5433:5432" # laptop port : container port
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U app -d prisma_learn"]
+      interval: 5s
+      retries: 10
+
+  # Redis (cache and queues)
+  redis:
+    image: redis:8
+    ports:
+      - "127.0.0.1:6380:6379" # 6380 avoids a clash with other Redis containers
+    volumes:
+      - redisdata:/data
+
+  # Local S3 server, used instead of Cloudflare R2
+  storage:
+    image: mojatter/s2-server:0.40.1
+    ports:
+      - "127.0.0.1:9000:9000" # S3 API
+      - "127.0.0.1:9001:9001" # web console
+    environment:
+      S2_SERVER_USER: myuser
+      S2_SERVER_PASSWORD: mypassword
+      S2_SERVER_BUCKETS: shop-images-dev
+    volumes:
+      - s2-data:/var/lib/s2
+
+volumes:
+  pgdata:
+  redisdata:
+  s2-data:

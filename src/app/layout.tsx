@@ -8,7 +8,7 @@ const merriweatherHeading = Merriweather({subsets:['latin'],variable:'--font-hea
 const inter = Inter({subsets:['latin'],variable:'--font-sans'});
 
 const geistSans = Geist({
-  variable: "--font-geist-sans",
+    variable: "--font-geist-sans",
   subsets: ["latin"],
 });
 
