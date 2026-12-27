@@ -1,0 +1,27 @@
+import { CouponsManager } from "@/components/admin/Coupons/coupons-manager";
+import { prisma } from "@/server/db/prisma";
+
+export default async function AdminCouponsPage() {
+  const coupons = await prisma.coupon.findMany({
+    orderBy: { createdAt: "desc" },
+  });
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="font-serif text-3xl font-semibold text-espresso">
+          Coupons
+        </h1>
+        <p className="text-sm text-taupe">
+          Create percentage or fixed BDT discount codes for checkout.
+        </p>
+      </div>
+      <CouponsManager
+        coupons={coupons.map((c) => ({
+          ...c,
+          expiresAt: c.expiresAt ? c.expiresAt.toISOString() : null,
+        }))}
+      />
+    </div>
+  );
+}
