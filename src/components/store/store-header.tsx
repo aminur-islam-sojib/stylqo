@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Heart, Menu, Search, ShoppingBag, User } from "lucide-react";
 import { Logo } from "@/components/shared/logo";
@@ -10,6 +10,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { useCartStore } from "@/store/cart.store";
 
 interface NavCategory {
   id: string;
@@ -31,6 +32,19 @@ export function StoreHeader({
   cartCount = 0,
 }: StoreHeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const [mounted, setMounted] = useState(false);
+  const openCart = useCartStore((s) => s.openCart);
+  const storeCount = useCartStore((s) =>
+    s.items.reduce((sum, i) => sum + i.qty, 0),
+  );
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMounted(true);
+  }, []);
+
+  const displayCount = mounted ? storeCount : cartCount;
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border bg-background/95 backdrop-blur">
@@ -105,18 +119,19 @@ export function StoreHeader({
             <User className="h-5 w-5" />
           </Link>
 
-          <Link
-            href="/checkout"
+          <button
+            type="button"
+            onClick={openCart}
             className="relative rounded-md p-2 text-espresso hover:bg-secondary"
-            aria-label="Cart"
+            aria-label="Open cart"
           >
             <ShoppingBag className="h-5 w-5" />
-            {cartCount > 0 ? (
+            {displayCount > 0 ? (
               <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-espresso px-1 text-[10px] font-medium text-ivory">
-                {cartCount}
+                {displayCount}
               </span>
             ) : null}
-          </Link>
+          </button>
         </div>
       </div>
 

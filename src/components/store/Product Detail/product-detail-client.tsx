@@ -9,6 +9,7 @@ import { getMediaUrl } from "@/lib/format";
 import { PriceDisplay } from "@/components/shared/price-display";
 import { cn } from "@/lib/utils";
 import { SizeGuideModal } from "./size-guide-modal";
+import { useCartStore } from "@/store/cart.store";
 
 interface ProductDetailClientProps {
   product: ProductDetailDTO;
@@ -90,24 +91,33 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
     }
   }
 
-  function handleAddToCart() {
-    if (!selectedVariant || !inStock) return;
-    // Wired to persistent Zustand CartDrawer in Week 3
-    toast.success(`Added to bag: ${product.name}`, {
-      description: `${selectedVariant.color} / ${selectedVariant.size}`,
-    });
-  }
-
   function handleWishlistClick() {
     // Wired to toggleWishlistAction in Week 2, Day 7
     toast.info("Wishlist toggle coming up next in Day 7!");
+  }
+
+  const addItem = useCartStore((s) => s.addItem);
+
+  function handleAddToCart() {
+    if (!selectedVariant || !inStock) return;
+    addItem({
+      variantId: selectedVariant.id,
+      productId: product.id,
+      slug: product.slug,
+      name: product.name,
+      size: selectedVariant.size,
+      color: selectedVariant.color,
+      price: displayPrice,
+      imageKey: activeImage?.objectKey ?? product.images[0]?.objectKey ?? null,
+      maxStock: selectedVariant.stockQty,
+    });
   }
 
   return (
     <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
       {/* Left: Gallery */}
       <div className="space-y-4 lg:col-span-7">
-        <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xl border border-border bg-secondary/60">
+        <div className="relative aspect-3/4 w-full overflow-hidden rounded-xl border border-border bg-secondary/60">
           {activeImage ? (
             <Image
               src={getMediaUrl(activeImage.objectKey)}
@@ -135,7 +145,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                 type="button"
                 onClick={() => setActiveImageIndex(idx)}
                 className={cn(
-                  "relative aspect-[3/4] overflow-hidden rounded-md border bg-secondary/60 transition",
+                  "relative aspect-3/4 overflow-hidden rounded-md border bg-secondary/60 transition",
                   idx === activeImageIndex
                     ? "border-espresso ring-1 ring-espresso"
                     : "border-border opacity-75 hover:opacity-100",
