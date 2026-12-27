@@ -6,6 +6,8 @@ import {
   getProductBySlug,
   getRelatedProducts,
 } from "@/server/services/product.service";
+import { prisma } from "@/server/db/prisma";
+import { getCurrentUser } from "@/server/auth/guards";
 import { getMediaUrl } from "@/lib/format";
 import { ProductGrid } from "@/components/store/product-grid";
 import { ProductGridSkeleton } from "@/components/store/product-grid-skeleton";
@@ -52,11 +54,24 @@ async function ProductContent({
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const related = await getRelatedProducts({
-    productId: product.id,
-    categoryId: product.category?.id ?? null,
-    limit: 4,
-  });
+  const [related, user] = await Promise.all([
+    getRelatedProducts({
+      productId: product.id,
+      categoryId: product.category?.id ?? null,
+      limit: 4,
+    }),
+    getCurrentUser(),
+  ]);
+  const isWishlisted = user
+    ? Boolean(
+        await prisma.wishlistItem.findUnique({
+          where: {
+            userId_productId: { userId: user.id, productId: product.id },
+          },
+          select: { id: true },
+        }),
+      )
+    : false;
 
   return (
     <div className="space-y-16">
@@ -85,7 +100,7 @@ async function ProductContent({
           <span className="truncate text-espresso">{product.name}</span>
         </nav>
 
-        <ProductDetailClient product={product} />
+        <ProductDetailClient product={product} isWishlisted={isWishlisted} />
       </div>
 
       {related.length > 0 ? (

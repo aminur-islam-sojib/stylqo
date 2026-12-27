@@ -40,6 +40,7 @@ export function WishlistButton({
       }
 
       setWishlisted(result.wishlisted);
+      router.refresh();
       toast.success(
         result.wishlisted ? "Saved to wishlist" : "Removed from wishlist",
       );

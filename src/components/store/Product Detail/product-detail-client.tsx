@@ -2,20 +2,24 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
-import { ChevronDown, Heart, Shirt, ShoppingBag, Truck } from "lucide-react";
-import { toast } from "sonner";
+import { ChevronDown, Shirt, ShoppingBag, Truck } from "lucide-react";
 import type { ProductDetailDTO } from "@/types/catalog";
 import { getMediaUrl } from "@/lib/format";
 import { PriceDisplay } from "@/components/shared/price-display";
 import { cn } from "@/lib/utils";
+import { WishlistButton } from "@/components/store/Wishlist/wishlist-button";
 import { SizeGuideModal } from "./size-guide-modal";
 import { useCartStore } from "@/store/cart.store";
 
 interface ProductDetailClientProps {
   product: ProductDetailDTO;
+  isWishlisted: boolean;
 }
 
-export function ProductDetailClient({ product }: ProductDetailClientProps) {
+export function ProductDetailClient({
+  product,
+  isWishlisted,
+}: ProductDetailClientProps) {
   const colors = useMemo(() => {
     const map = new Map<string, string | null>();
     for (const v of product.variants) {
@@ -89,11 +93,6 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
     if (firstAvailable) {
       setSelectedSize(firstAvailable.size);
     }
-  }
-
-  function handleWishlistClick() {
-    // Wired to toggleWishlistAction in Week 2, Day 7
-    toast.info("Wishlist toggle coming up next in Day 7!");
   }
 
   const addItem = useCartStore((s) => s.addItem);
@@ -286,14 +285,12 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             {inStock ? "Add to Cart" : "Out of Stock"}
           </button>
 
-          <button
-            type="button"
-            onClick={handleWishlistClick}
-            aria-label="Save to wishlist"
-            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-border bg-card text-espresso transition hover:border-espresso"
-          >
-            <Heart className="h-5 w-5" />
-          </button>
+          <WishlistButton
+            key={product.id}
+            productId={product.id}
+            initialWishlisted={isWishlisted}
+            className="h-12 w-12"
+          />
         </div>
 
         {/* COD Info Box */}

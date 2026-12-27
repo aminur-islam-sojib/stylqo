@@ -14,6 +14,9 @@ async function StoreShell({ children }: { children: React.ReactNode }) {
     }),
     getSession(),
   ]);
+  const wishlistCount = session
+    ? await prisma.wishlistItem.count({ where: { userId: session.sub } })
+    : 0;
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -21,6 +24,7 @@ async function StoreShell({ children }: { children: React.ReactNode }) {
         announcementBar={settings?.announcementBar}
         categories={categories}
         isLoggedIn={Boolean(session)}
+        wishlistCount={wishlistCount}
       />
       <main className="flex-1">{children}</main>
       <StoreFooter

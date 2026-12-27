@@ -23,6 +23,7 @@ interface StoreHeaderProps {
   categories: NavCategory[];
   isLoggedIn: boolean;
   cartCount?: number;
+  wishlistCount?: number;
 }
 
 export function StoreHeader({
@@ -30,6 +31,7 @@ export function StoreHeader({
   categories,
   isLoggedIn,
   cartCount = 0,
+  wishlistCount = 0,
 }: StoreHeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -105,10 +107,19 @@ export function StoreHeader({
 
           <Link
             href="/wishlist"
-            className="hidden rounded-md p-2 text-espresso hover:bg-secondary sm:inline-flex"
-            aria-label="Wishlist"
+            className="relative hidden rounded-md p-2 text-espresso hover:bg-secondary sm:inline-flex"
+            aria-label={
+              wishlistCount > 0
+                ? `Wishlist, ${wishlistCount} saved items`
+                : "Wishlist"
+            }
           >
             <Heart className="h-5 w-5" />
+            {wishlistCount > 0 ? (
+              <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-espresso px-1 text-[10px] font-medium text-ivory">
+                {wishlistCount > 99 ? "99+" : wishlistCount}
+              </span>
+            ) : null}
           </Link>
 
           <Link
@@ -165,9 +176,14 @@ export function StoreHeader({
             <Link
               href="/wishlist"
               onClick={() => setMobileOpen(false)}
-              className="rounded-md px-2 py-2 text-sm font-medium text-espresso hover:bg-secondary"
+              className="flex items-center justify-between rounded-md px-2 py-2 text-sm font-medium text-espresso hover:bg-secondary"
             >
               Wishlist
+              {wishlistCount > 0 ? (
+                <span className="rounded-full bg-espresso px-2 py-0.5 text-xs text-ivory">
+                  {wishlistCount > 99 ? "99+" : wishlistCount}
+                </span>
+              ) : null}
             </Link>
             <Link
               href="/track-order"
