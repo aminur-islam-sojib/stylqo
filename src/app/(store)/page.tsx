@@ -1,31 +1,72 @@
 import Link from "next/link";
-import { ArrowRight, RefreshCw, ShieldCheck, Truck } from "lucide-react";
+import {
+  ArrowRight,
+  Headphones,
+  RefreshCw,
+  ShieldCheck,
+  Truck,
+} from "lucide-react";
 import {
   getCollectionProducts,
   getFeaturedCollections,
   getProductsForGrid,
 } from "@/server/services/product.service";
-import { SectionHeader } from "@/components/store/section-header";
-import { CollectionCard } from "@/components/store/collection-card";
-import { ProductGrid } from "@/components/store/product-grid";
+import { HeroCarousel } from "@/components/store/Home/hero-carousel";
+import { CollectionCard } from "@/components/store/Home/collection-card";
+import { ProductGrid } from "@/components/store/Home/product-grid";
 
 const TRUST_ITEMS = [
   {
     icon: Truck,
     title: "Cash on Delivery",
-    description: "Pay when your parcel arrives, anywhere in Bangladesh.",
-  },
-  {
-    icon: RefreshCw,
-    title: "Easy Size Exchange",
-    description: "Hassle-free exchange within 7 days of delivery.",
+    description: "Pay when your parcel arrives",
   },
   {
     icon: ShieldCheck,
     title: "Quality Checked",
-    description: "Every piece inspected for fabric, stitching, and fit.",
+    description: "Inspected fabric & stitching",
+  },
+  {
+    icon: RefreshCw,
+    title: "Easy Exchange",
+    description: "7-day size exchange policy",
+  },
+  {
+    icon: Headphones,
+    title: "24/7 Support",
+    description: "We're here on WhatsApp & call",
   },
 ];
+
+function EyebrowSectionHeader({
+  eyebrow,
+  title,
+  href,
+}: {
+  eyebrow: string;
+  title: string;
+  href: string;
+}) {
+  return (
+    <div className="mb-6 flex items-end justify-between gap-4 sm:mb-8">
+      <div>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-taupe">
+          {eyebrow}
+        </p>
+        <h2 className="mt-1 font-serif text-3xl font-semibold tracking-tight text-espresso sm:text-4xl">
+          {title}
+        </h2>
+      </div>
+      <Link
+        href={href}
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-espresso transition hover:text-espresso-soft"
+      >
+        View All
+        <ArrowRight className="h-4 w-4" />
+      </Link>
+    </div>
+  );
+}
 
 export default async function HomePage() {
   const [collections, newArrivals, bestSellers, fallbackLatest] =
@@ -40,71 +81,40 @@ export default async function HomePage() {
     newArrivals.length > 0 ? newArrivals : fallbackLatest.items;
 
   return (
-    <div>
-      {/* Hero Banner */}
-      <section className="border-b border-border bg-linear-to-b from-secondary/70 via-background to-background">
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
-          <div className="max-w-2xl">
-            <p className="text-xs font-medium uppercase tracking-[0.25em] text-taupe">
-              Everyday Refined Essentials
-            </p>
-            <h1 className="mt-4 font-serif text-5xl font-semibold leading-[1.05] tracking-tight text-espresso sm:text-6xl lg:text-7xl">
-              Quiet style, built for daily wear.
-            </h1>
-            <p className="mt-5 max-w-lg text-base leading-relaxed text-taupe sm:text-lg">
-              Thoughtfully cut tees, breathable shirts, and minimalist kurtis
-              crafted for comfort in warm weather—delivered Cash on Delivery
-              nationwide.
-            </p>
+    <div className="bg-background">
+      {/* 3-Slide Editorial Hero */}
+      <HeroCarousel />
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link
-                href="/shop"
-                className="inline-flex items-center gap-2 rounded-md bg-espresso px-6 py-3 text-sm font-medium text-ivory transition hover:bg-espresso-soft"
-              >
-                Shop Collection
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/collection/new-arrivals"
-                className="inline-flex items-center rounded-md border border-espresso/30 bg-card px-6 py-3 text-sm font-medium text-espresso transition hover:border-espresso"
-              >
-                New Arrivals
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* COD Trust Strip */}
-      <section className="border-b border-border bg-card/60">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-8 sm:grid-cols-3 sm:px-6 lg:px-8">
+      {/* 4-Column Trust Strip with Vertical Hairlines */}
+      <section className="border-b border-border bg-white">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 divide-border sm:grid-cols-4 sm:divide-x">
           {TRUST_ITEMS.map(({ icon: Icon, title, description }) => (
-            <div key={title} className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary text-espresso">
-                <Icon className="h-5 w-5 stroke-[1.5]" />
-              </div>
-              <div>
-                <h2 className="text-sm font-semibold text-espresso">{title}</h2>
-                <p className="mt-0.5 text-xs leading-relaxed text-taupe">
-                  {description}
+            <div
+              key={title}
+              className="flex items-center justify-center gap-3 px-4 py-6"
+            >
+              <Icon className="h-6 w-6 shrink-0 stroke-[1.4] text-espresso" />
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-espresso">
+                  {title}
                 </p>
+                <p className="truncate text-xs text-taupe">{description}</p>
               </div>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Featured Collections */}
+      {/* Shop by Collection (4-Column Portrait Cards) */}
       {collections.length > 0 ? (
-        <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
-          <SectionHeader
+        <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+          <EyebrowSectionHeader
+            eyebrow="Explore Our"
             title="Shop by Collection"
-            subtitle="Curated drops designed to mix and match effortlessly."
             href="/shop"
           />
-          <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-3">
-            {collections.map((collection) => (
+          <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+            {collections.slice(0, 4).map((collection) => (
               <CollectionCard key={collection.id} collection={collection} />
             ))}
           </div>
@@ -112,10 +122,10 @@ export default async function HomePage() {
       ) : null}
 
       {/* New Arrivals */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
-        <SectionHeader
+      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <EyebrowSectionHeader
+          eyebrow="The Latest"
           title="New Arrivals"
-          subtitle="Fresh pieces just added to the store."
           href="/collection/new-arrivals"
         />
         <ProductGrid products={latestProducts} />
@@ -123,38 +133,38 @@ export default async function HomePage() {
 
       {/* Best Sellers */}
       {bestSellers.length > 0 ? (
-        <section className="border-t border-border bg-secondary/35">
-          <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
-            <SectionHeader
-              title="Best Sellers"
-              subtitle="Most-loved staples ordered again and again."
-              href="/collection/best-sellers"
-            />
-            <ProductGrid products={bestSellers} />
-          </div>
+        <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+          <EyebrowSectionHeader
+            eyebrow="Our Favorites"
+            title="Best Sellers"
+            href="/collection/best-sellers"
+          />
+          <ProductGrid products={bestSellers} />
         </section>
       ) : null}
 
-      {/* Editorial Brand Band */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="rounded-2xl bg-espresso px-6 py-14 text-center text-ivory sm:px-12">
-          <p className="text-xs uppercase tracking-[0.25em] text-ivory/70">
-            The STYLQO Promise
-          </p>
-          <h2 className="mx-auto mt-3 max-w-xl font-serif text-3xl font-medium sm:text-4xl">
-            No prepay needed. Inspect confidence at your doorstep.
-          </h2>
-          <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-ivory/80">
-            Order in under a minute as a guest—pay Cash on Delivery once your
-            parcel reaches you.
-          </p>
-          <Link
-            href="/shop"
-            className="mt-7 inline-flex items-center gap-2 rounded-md bg-ivory px-6 py-3 text-sm font-medium text-espresso transition hover:bg-secondary"
-          >
-            Browse All Products
-            <ArrowRight className="h-4 w-4" />
-          </Link>
+      {/* Editorial COD Promo Banner */}
+      <section className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#2E160A] via-[#3F2618] to-[#594A3E] px-8 py-14 text-white sm:px-14 sm:py-16">
+          <div className="max-w-lg">
+            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-white/70">
+              Nationwide Delivery
+            </p>
+            <h2 className="mt-3 font-serif text-3xl font-medium leading-tight sm:text-4xl">
+              No prepay needed. Inspect confidence at your doorstep.
+            </h2>
+            <p className="mt-3 text-sm text-white/80">
+              Order in under a minute as a guest and pay Cash on Delivery when
+              your parcel arrives.
+            </p>
+            <Link
+              href="/shop"
+              className="mt-7 inline-flex items-center gap-2 rounded-lg bg-white px-6 py-2.5 text-sm font-medium text-espresso transition hover:bg-surface"
+            >
+              Shop Now
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
       </section>
     </div>

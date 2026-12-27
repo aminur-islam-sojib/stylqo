@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import { prisma } from "@/server/db/prisma";
 import { getSession } from "@/server/auth/session";
-import { StoreHeader } from "@/components/store/store-header";
-import { StoreFooter } from "@/components/store/store-footer";
+import { StoreHeader } from "@/components/store/Home/store-header";
+import { StoreFooter } from "@/components/store/Home/store-footer";
 
 function ServiceUnavailable() {
   return (

@@ -9,9 +9,9 @@ import {
 import { prisma } from "@/server/db/prisma";
 import { getCurrentUser } from "@/server/auth/guards";
 import { getMediaUrl } from "@/lib/format";
-import { ProductGrid } from "@/components/store/product-grid";
-import { ProductGridSkeleton } from "@/components/store/product-grid-skeleton";
-import { SectionHeader } from "@/components/store/section-header";
+import { ProductGrid } from "@/components/store/Home/product-grid";
+import { ProductGridSkeleton } from "@/components/store/Home/product-grid-skeleton";
+import { SectionHeader } from "@/components/store/Home/section-header";
 import { ProductDetailClient } from "@/components/store/Product Detail/product-detail-client";
 
 export async function generateMetadata({

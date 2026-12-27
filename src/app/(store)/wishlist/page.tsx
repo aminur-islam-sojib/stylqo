@@ -2,8 +2,8 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { prisma } from "@/server/db/prisma";
 import { requireUser } from "@/server/auth/guards";
-import { ProductGrid } from "@/components/store/product-grid";
-import { ProductGridSkeleton } from "@/components/store/product-grid-skeleton";
+import { ProductGrid } from "@/components/store/Home/product-grid";
+import { ProductGridSkeleton } from "@/components/store/Home/product-grid-skeleton";
 import type { ProductCardDTO } from "@/types/catalog";
 
 export const metadata: Metadata = {

@@ -5,8 +5,8 @@ import { cacheLife, cacheTag } from "next/cache";
 import type { Metadata } from "next";
 import { prisma } from "@/server/db/prisma";
 import { getProductsForGrid } from "@/server/services/product.service";
-import { ProductGrid } from "@/components/store/product-grid";
-import { ProductGridSkeleton } from "@/components/store/product-grid-skeleton";
+import { ProductGrid } from "@/components/store/Home/product-grid";
+import { ProductGridSkeleton } from "@/components/store/Home/product-grid-skeleton";
 import type { ProductSortOption } from "@/types/catalog";
 import { ShopSortSelect } from "@/components/store/shop/shop-sort-select";
 

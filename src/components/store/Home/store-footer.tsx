@@ -15,14 +15,14 @@ export function StoreFooter({
   whatsappNumber,
 }: StoreFooterProps) {
   return (
-    <footer className="mt-16 border-t border-border bg-secondary/50">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 md:grid-cols-3 lg:px-8">
+    <footer className="mt-20 border-t border-border bg-[#F8F8F8]">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-14 sm:px-6 md:grid-cols-3 lg:px-8">
         <div className="space-y-3">
           <Logo size="md" />
           <p className="max-w-xs text-sm text-taupe">
-            {tagline ?? "Minimalist clothing crafted for everyday wear."}
+            {tagline ?? "Everyday refined essentials."}
           </p>
-          <p className="inline-block rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-espresso">
+          <p className="inline-block rounded-full border border-border bg-white px-3 py-1 text-xs font-medium text-espresso">
             Cash on Delivery Nationwide
           </p>
         </div>
@@ -78,7 +78,7 @@ export function StoreFooter({
         </div>
       </div>
 
-      <div className="border-t border-border px-4 py-4 text-center text-xs text-taupe">
+      <div className="border-t border-border px-4 py-5 text-center text-xs text-taupe">
         © {new Date().getFullYear()} STYLQO. All rights reserved.
       </div>
     </footer>
