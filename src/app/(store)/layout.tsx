@@ -4,19 +4,57 @@ import { getSession } from "@/server/auth/session";
 import { StoreHeader } from "@/components/store/store-header";
 import { StoreFooter } from "@/components/store/store-footer";
 
+function ServiceUnavailable() {
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-6 text-center">
+      <div className="max-w-md w-full rounded-xl border p-8 shadow-sm">
+        <h1 className="text-2xl font-semibold mb-2">
+          We&apos;ll be right back
+        </h1>
+        <p className="text-muted-foreground mb-6 text-sm">
+          Our store is temporarily unavailable while we reconnect to our
+          services. Please refresh the page in a moment.
+        </p>
+        <a
+          href=""
+          className="inline-flex items-center justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:opacity-90 transition-opacity"
+        >
+          Try Again
+        </a>
+      </div>
+    </div>
+  );
+}
+
 async function StoreShell({ children }: { children: React.ReactNode }) {
-  const [settings, categories, session] = await Promise.all([
-    prisma.storeSetting.findUnique({ where: { id: "default" } }),
-    prisma.category.findMany({
-      where: { isActive: true, parentId: null },
-      orderBy: { sortOrder: "asc" },
-      select: { id: true, name: true, slug: true },
-    }),
-    getSession(),
-  ]);
-  const wishlistCount = session
-    ? await prisma.wishlistItem.count({ where: { userId: session.sub } })
-    : 0;
+  let settings = null;
+  let categories: { id: string; name: string; slug: string }[] = [];
+  let session = null;
+  let wishlistCount = 0;
+
+  try {
+    [settings, categories, session] = await Promise.all([
+      prisma.storeSetting.findUnique({ where: { id: "default" } }),
+      prisma.category.findMany({
+        where: { isActive: true, parentId: null },
+        orderBy: { sortOrder: "asc" },
+        select: { id: true, name: true, slug: true },
+      }),
+      getSession().catch((err) => {
+        console.error("[StoreShell] Session/Redis error:", err);
+        return null;
+      }),
+    ]);
+
+    if (session) {
+      wishlistCount = await prisma.wishlistItem.count({
+        where: { userId: session.sub },
+      });
+    }
+  } catch (error) {
+    console.error("[StoreShell] Service connection failed:", error);
+    return <ServiceUnavailable />;
+  }
 
   return (
     <div className="flex min-h-screen flex-col">
