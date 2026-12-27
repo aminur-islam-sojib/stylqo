@@ -1,0 +1,74 @@
+import "server-only";
+import { redirect } from "next/navigation";
+import { prisma } from "@/server/db/prisma";
+import { getSession } from "@/server/auth/session";
+import type { UserRole } from "@/generated/prisma/client";
+
+export interface AuthUser {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  role: UserRole;
+}
+
+export async function getCurrentUser(): Promise<AuthUser | null> {
+  const session = await getSession();
+  if (!session) return null;
+
+  const user = await prisma.user.findUnique({
+    where: { id: session.sub },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      phone: true,
+      role: true,
+      isActive: true,
+    },
+  });
+
+  if (!user || !user.isActive) return null;
+
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    phone: user.phone,
+    role: user.role,
+  };
+}
+
+/** For optional-account pages like /account or /wishlist */
+export async function requireUser(): Promise<AuthUser> {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  return user;
+}
+
+/** For /admin routes accessible by both ADMIN and STAFF */
+export async function requireStaff(): Promise<AuthUser> {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login?next=/admin");
+  if (user.role !== "ADMIN" && user.role !== "STAFF") {
+    redirect("/");
+  }
+  return user;
+}
+
+/** For sensitive actions (settings, coupons, staff management) */
+export async function requireAdmin(): Promise<AuthUser> {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login?next=/admin");
+  if (user.role !== "ADMIN") {
+    redirect("/admin");
+  }
+  return user;
+}
+
+/** For Route Handlers (returns 401/403 instead of redirecting) */
+export async function verifyStaffApi(): Promise<AuthUser | null> {
+  const user = await getCurrentUser();
+  if (!user || (user.role !== "ADMIN" && user.role !== "STAFF")) return null;
+  return user;
+}

@@ -1,0 +1,113 @@
+"use server";
+
+import bcrypt from "bcryptjs";
+import { redirect } from "next/navigation";
+import { prisma } from "@/server/db/prisma";
+import { loginSchema, registerSchema } from "@/lib/validators/auth.schema";
+import { normalizeBDPhone } from "@/lib/format";
+import { clearSessionCookie, setSessionCookie } from "@/server/auth/session";
+
+export interface AuthActionState {
+  error?: string;
+}
+
+export async function loginAction(
+  _prevState: AuthActionState,
+  formData: FormData,
+): Promise<AuthActionState> {
+  const parsed = loginSchema.safeParse({
+    email: formData.get("email"),
+    password: formData.get("password"),
+  });
+
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Invalid credentials" };
+  }
+
+  const email = parsed.data.email.toLowerCase();
+  const user = await prisma.user.findUnique({ where: { email } });
+
+  if (!user || !user.isActive) {
+    return { error: "Invalid email or password" };
+  }
+
+  const passwordValid = await bcrypt.compare(
+    parsed.data.password,
+    user.passwordHash,
+  );
+  if (!passwordValid) {
+    return { error: "Invalid email or password" };
+  }
+
+  await setSessionCookie({
+    sub: user.id,
+    role: user.role,
+    name: user.name,
+    email: user.email,
+  });
+
+  const rawNext = formData.get("next");
+  const safeNext =
+    typeof rawNext === "string" &&
+    rawNext.startsWith("/") &&
+    !rawNext.startsWith("//")
+      ? rawNext
+      : null;
+
+  if (safeNext) redirect(safeNext);
+  redirect(user.role === "ADMIN" || user.role === "STAFF" ? "/admin" : "/");
+}
+
+export async function registerAction(
+  _prevState: AuthActionState,
+  formData: FormData,
+): Promise<AuthActionState> {
+  const parsed = registerSchema.safeParse({
+    name: formData.get("name"),
+    email: formData.get("email"),
+    phone: formData.get("phone"),
+    password: formData.get("password"),
+  });
+
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
+  }
+
+  const email = parsed.data.email.toLowerCase();
+  const phone = normalizeBDPhone(parsed.data.phone);
+
+  const existing = await prisma.user.findFirst({
+    where: { OR: [{ email }, { phone }] },
+    select: { id: true },
+  });
+
+  if (existing) {
+    return { error: "An account with this email or phone already exists" };
+  }
+
+  const passwordHash = await bcrypt.hash(parsed.data.password, 12);
+
+  const user = await prisma.user.create({
+    data: {
+      name: parsed.data.name,
+      email,
+      phone,
+      passwordHash,
+      role: "CUSTOMER",
+    },
+  });
+
+  await setSessionCookie({
+    sub: user.id,
+    role: user.role,
+    name: user.name,
+    email: user.email,
+  });
+
+  redirect("/account");
+}
+
+export async function logoutAction(): Promise<void> {
+  await clearSessionCookie();
+  redirect("/login");
+}
