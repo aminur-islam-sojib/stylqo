@@ -1,0 +1,21 @@
+model ProductVariant {
+  id            String   @id @default(cuid())
+  productId     String
+  product       Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku           String   @unique // e.g., "STQ-TSH-BLK-M"
+  size          String   // S/M/L/XL, 28/30/32, "Free Size", etc.
+  color         String   // e.g., "Espresso", "Ivory"
+  colorHex      String?  // Optional swatch hex e.g., "#2E160A"
+  priceOverride Int?     // Null inherits Product.basePrice
+  stockQty      Int      @default(0)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+
+  @@unique([productId, size, color])
+  @@index([productId])
+  @@index([stockQty])
+}

@@ -1,0 +1,54 @@
+model Order {
+  id     String  @id @default(cuid())
+  orderNo String @unique // e.g., "STQ-1001"
+  userId String? // Null for guest checkout
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  // Customer & delivery snapshot
+  customerName String
+  phone        String  // Normalized BD format: 01XXXXXXXXX
+  altPhone     String?
+  email        String?
+  district     String
+  area         String?
+  address      String  @db.Text
+  customerNote String?
+
+  // Money (integer BDT, server-calculated only)
+  subtotal      Int
+  discountTotal Int @default(0)
+  deliveryFee   Int
+  total         Int
+
+  // Shipping & coupon snapshots
+  shippingZoneId String?
+  shippingZone   ShippingZone? @relation(fields: [shippingZoneId], references: [id], onDelete: SetNull)
+  shippingName   String
+  couponId       String?
+  coupon         Coupon?       @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  couponCode     String?
+
+  // COD lifecycle
+  paymentMethod PaymentMethod @default(COD)
+  paymentStatus PaymentStatus @default(UNPAID)
+  orderStatus   OrderStatus   @default(PENDING_CONFIRMATION)
+
+  // Future courier tracking
+  courierName       String?
+  courierTrackingId String?
+
+  // Ops & anti-spam
+  adminNote     String? @db.Text
+  ipHash        String?
+  stockRestored Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  items         OrderItem[]
+  statusHistory OrderStatusHistory[]
+
+  @@index([orderStatus, createdAt])
+  @@index([phone])
+  @@index([userId])
+}

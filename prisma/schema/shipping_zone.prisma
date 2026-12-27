@@ -1,0 +1,12 @@
+model ShippingZone {
+  id            String   @id @default(cuid())
+  name          String   @unique // "Inside Dhaka", "Dhaka Sub-urban", "Outside Dhaka"
+  fee           Int      // Integer BDT
+  estimatedDays String?  // e.g., "1-2 days", "3-5 days"
+  isActive      Boolean  @default(true)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  orders Order[]
+}

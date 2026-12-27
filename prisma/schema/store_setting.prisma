@@ -1,0 +1,15 @@
+model StoreSetting {
+  id              String   @id @default("default")
+  storeName       String   @default("STYLQO")
+  tagline         String?
+  supportPhone    String?
+  whatsappNumber  String?
+  supportEmail    String?
+  announcementBar String?
+  facebookUrl     String?
+  instagramUrl    String?
+  metaPixelId     String?
+  gaMeasurementId String?
+  freeShippingMin Int?
+  updatedAt       DateTime @updatedAt
+}

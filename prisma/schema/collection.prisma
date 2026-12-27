@@ -1,0 +1,16 @@
+model Collection {
+  id          String   @id @default(cuid())
+  name        String   // e.g., "Eid Collection", "Summer Drop", "Best Sellers"
+  slug        String   @unique
+  description String?
+  bannerKey   String?  // Optional collection banner S3/R2 object key
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  isFeatured  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  products ProductCollection[]
+
+  @@index([isActive, isFeatured, sortOrder])
+}

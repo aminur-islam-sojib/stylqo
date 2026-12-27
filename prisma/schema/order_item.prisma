@@ -1,0 +1,19 @@
+model OrderItem {
+  id        String          @id @default(cuid())
+  orderId   String
+  order     Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variantId String?
+  variant   ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  // Immutable purchase-time snapshots
+  productName String
+  sku         String
+  size        String
+  color       String
+  imageKey    String?
+  unitPrice   Int
+  qty         Int
+  lineTotal   Int
+
+  @@index([orderId])
+}

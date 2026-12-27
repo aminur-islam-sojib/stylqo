@@ -1,0 +1,30 @@
+model Product {
+  id             String        @id @default(cuid())
+  name           String
+  slug           String        @unique
+  shortDesc      String?
+  description    String?       @db.Text
+  fabric         String?       // e.g., "100% Combed Cotton, 180 GSM"
+  careNotes      String?       // e.g., "Machine wash cold, do not bleach"
+  fitType        String?       // e.g., "Relaxed Fit", "Oversized"
+  basePrice      Int           // Integer BDT (1450 = ৳1,450)
+  compareAtPrice Int?          // Optional strikethrough price
+  status         ProductStatus @default(DRAFT)
+  isFeatured     Boolean       @default(false)
+  sizeChart      Json?         // Flexible measurements per clothing type
+  seoTitle       String?
+  seoDescription String?
+  categoryId     String?
+  category       Category?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  variants      ProductVariant[]
+  images        ProductImage[]
+  collections   ProductCollection[]
+  wishlistItems WishlistItem[]
+
+  @@index([categoryId])
+  @@index([status, isFeatured])
+  @@index([createdAt])
+}
