@@ -1,4 +1,5 @@
 import { SignJWT, jwtVerify } from "jose";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import type { UserRole } from "@/generated/prisma/client";
 
@@ -74,5 +75,6 @@ export async function clearSessionCookie(): Promise<void> {
 export async function getSession(): Promise<SessionPayload | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  await io();
   return verifySessionToken(token);
 }
