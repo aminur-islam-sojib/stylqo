@@ -1,6 +1,8 @@
 import { requireStaff } from "@/server/auth/guards";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
 
+export const instant = false;
+
 export default async function AdminLayout({
   children,
 }: {

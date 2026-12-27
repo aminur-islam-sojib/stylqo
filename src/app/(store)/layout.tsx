@@ -1,13 +1,10 @@
+import { Suspense } from "react";
 import { prisma } from "@/server/db/prisma";
 import { getSession } from "@/server/auth/session";
 import { StoreHeader } from "@/components/store/store-header";
 import { StoreFooter } from "@/components/store/store-footer";
 
-export default async function StoreLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+async function StoreShell({ children }: { children: React.ReactNode }) {
   const [settings, categories, session] = await Promise.all([
     prisma.storeSetting.findUnique({ where: { id: "default" } }),
     prisma.category.findMany({
@@ -33,5 +30,17 @@ export default async function StoreLayout({
         whatsappNumber={settings?.whatsappNumber}
       />
     </div>
+  );
+}
+
+export default function StoreLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background" />}>
+      <StoreShell>{children}</StoreShell>
+    </Suspense>
   );
 }
