@@ -5,9 +5,9 @@ import {
   getFeaturedCollections,
   getProductsForGrid,
 } from "@/server/services/product.service";
-import { SectionHeader } from "@/store/section-header";
-import { CollectionCard } from "@/store/collection-card";
-import { ProductGrid } from "@/store/product-grid";
+import { SectionHeader } from "@/components/store/section-header";
+import { CollectionCard } from "@/components/store/collection-card";
+import { ProductGrid } from "@/components/store/product-grid";
 
 const TRUST_ITEMS = [
   {
