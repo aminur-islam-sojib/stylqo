@@ -20,16 +20,6 @@ const nextConfig: NextConfig = {
   // output: "standalone",
   images: {
     unoptimized: process.env.NODE_ENV === "development",
-    remotePatterns: [
-      {
-        protocol: "http",
-        hostname: "127.0.0.1",
-        port: "9000",
-        pathname: "/shop-images-dev/**",
-      },
-      // Add your production Cloudflare R2 / custom media domain here later:
-      // { protocol: "https", hostname: "media.stylqo.com", pathname: "/**" },
-    ],
   },
   async headers() {
     return [

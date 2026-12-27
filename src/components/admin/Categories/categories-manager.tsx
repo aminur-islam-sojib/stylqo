@@ -1,9 +1,14 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Image from "next/image";
 import { Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { slugify } from "@/lib/format";
+import { getMediaUrl, slugify } from "@/lib/format";
+import {
+  ImageUploader,
+  type UploadedImageItem,
+} from "@/components/admin/Image/image-uploader";
 import {
   deleteCategoryAction,
   saveCategoryAction,
@@ -14,6 +19,7 @@ interface CategoryRow {
   name: string;
   slug: string;
   description: string | null;
+  imageKey: string | null;
   parentId: string | null;
   sortOrder: number;
   isActive: boolean;
@@ -30,6 +36,7 @@ export function CategoriesManager({
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [description, setDescription] = useState("");
+  const [images, setImages] = useState<UploadedImageItem[]>([]);
   const [parentId, setParentId] = useState("");
   const [sortOrder, setSortOrder] = useState("0");
   const [isActive, setIsActive] = useState(true);
@@ -39,6 +46,7 @@ export function CategoriesManager({
     setName("");
     setSlug("");
     setDescription("");
+    setImages([]);
     setParentId("");
     setSortOrder("0");
     setIsActive(true);
@@ -49,6 +57,11 @@ export function CategoriesManager({
     setName(cat.name);
     setSlug(cat.slug);
     setDescription(cat.description ?? "");
+    setImages(
+      cat.imageKey
+        ? [{ objectKey: cat.imageKey, isPrimary: true }]
+        : [],
+    );
     setParentId(cat.parentId ?? "");
     setSortOrder(String(cat.sortOrder));
     setIsActive(cat.isActive);
@@ -62,6 +75,7 @@ export function CategoriesManager({
         name,
         slug: slug || slugify(name),
         description,
+        imageKey: images[0]?.objectKey ?? null,
         parentId: parentId || null,
         sortOrder: Number(sortOrder) || 0,
         isActive,
@@ -154,6 +168,16 @@ export function CategoriesManager({
           />
         </div>
 
+        <div className="space-y-1">
+          <label className="text-xs text-taupe">Category Image</label>
+          <ImageUploader
+            images={images}
+            onChange={setImages}
+            folder="categories"
+            multiple={false}
+          />
+        </div>
+
         <div className="flex items-center gap-4">
           <div className="w-24 space-y-1">
             <label className="text-xs text-taupe">Order</label>
@@ -213,8 +237,21 @@ export function CategoriesManager({
             {categories.map((cat) => (
               <tr key={cat.id} className="hover:bg-secondary/20">
                 <td className="px-4 py-3">
-                  <p className="font-medium text-espresso">{cat.name}</p>
-                  <p className="text-xs text-taupe">/{cat.slug}</p>
+                  <div className="flex items-center gap-3">
+                    {cat.imageKey ? (
+                      <Image
+                        src={getMediaUrl(cat.imageKey)}
+                        alt=""
+                        width={40}
+                        height={40}
+                        className="h-10 w-10 rounded object-cover"
+                      />
+                    ) : null}
+                    <div>
+                      <p className="font-medium text-espresso">{cat.name}</p>
+                      <p className="text-xs text-taupe">/{cat.slug}</p>
+                    </div>
+                  </div>
                 </td>
                 <td className="px-4 py-3 text-xs text-taupe">
                   {cat.parentId

@@ -22,7 +22,12 @@ export async function generateMetadata({
   if (!product) return { title: "Product Not Found" };
 
   const primaryImage = product.images[0]?.objectKey;
-  const imageUrl = primaryImage ? getMediaUrl(primaryImage) : undefined;
+  const imageUrl = primaryImage
+    ? new URL(
+        getMediaUrl(primaryImage),
+        process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+      ).toString()
+    : undefined;
 
   return {
     title: product.seoTitle ?? product.name,

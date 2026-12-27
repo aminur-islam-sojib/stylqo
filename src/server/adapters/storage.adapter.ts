@@ -2,6 +2,7 @@ import "server-only";
 import crypto from "crypto";
 import {
   DeleteObjectCommand,
+  GetObjectCommand,
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
@@ -81,6 +82,16 @@ export async function deleteStoredImage(objectKey: string): Promise<void> {
   const { client, bucket } = getS3Client();
   await client.send(
     new DeleteObjectCommand({
+      Bucket: bucket,
+      Key: objectKey,
+    }),
+  );
+}
+
+export async function getStoredImage(objectKey: string) {
+  const { client, bucket } = getS3Client();
+  return client.send(
+    new GetObjectCommand({
       Bucket: bucket,
       Key: objectKey,
     }),

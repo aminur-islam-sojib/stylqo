@@ -24,6 +24,5 @@ export function slugify(text: string): string {
 
 export function getMediaUrl(objectKey: string | null | undefined): string {
   if (!objectKey) return "/brand/placeholder.png";
-  const base = process.env.NEXT_PUBLIC_MEDIA_BASE_URL?.replace(/\/$/, "") ?? "";
-  return `${base}/${objectKey}`;
+  return `/api/media?key=${encodeURIComponent(objectKey)}`;
 }
