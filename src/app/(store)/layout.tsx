@@ -27,33 +27,35 @@ function ServiceUnavailable() {
 }
 
 async function StoreShell({ children }: { children: React.ReactNode }) {
-  let settings = null;
-  let categories: { id: string; name: string; slug: string }[] = [];
-  let session = null;
+  const storeDataPromise = Promise.all([
+    prisma.storeSetting.findUnique({ where: { id: "default" } }),
+    prisma.category.findMany({
+      where: { isActive: true, parentId: null },
+      orderBy: { sortOrder: "asc" },
+      select: { id: true, name: true, slug: true },
+    }),
+  ]).catch((error) => {
+    console.error("[StoreShell] Service connection failed:", error);
+    return null;
+  });
+
+  const [storeData, session] = await Promise.all([
+    storeDataPromise,
+    getSession(),
+  ]);
+  if (!storeData) return <ServiceUnavailable />;
+
+  const [settings, categories] = storeData;
   let wishlistCount = 0;
-
-  try {
-    [settings, categories, session] = await Promise.all([
-      prisma.storeSetting.findUnique({ where: { id: "default" } }),
-      prisma.category.findMany({
-        where: { isActive: true, parentId: null },
-        orderBy: { sortOrder: "asc" },
-        select: { id: true, name: true, slug: true },
-      }),
-      getSession().catch((err) => {
-        console.error("[StoreShell] Session/Redis error:", err);
-        return null;
-      }),
-    ]);
-
-    if (session) {
+  if (session) {
+    try {
       wishlistCount = await prisma.wishlistItem.count({
         where: { userId: session.sub },
       });
+    } catch (error) {
+      console.error("[StoreShell] Service connection failed:", error);
+      return <ServiceUnavailable />;
     }
-  } catch (error) {
-    console.error("[StoreShell] Service connection failed:", error);
-    return <ServiceUnavailable />;
   }
 
   return (

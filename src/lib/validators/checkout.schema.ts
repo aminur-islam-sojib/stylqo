@@ -3,8 +3,12 @@ import { z } from "zod";
 export const bdPhoneRegex = /^(\+?88)?01[3-9]\d{8}$/;
 
 export const checkoutItemSchema = z.object({
-  variantId: z.string().min(1),
-  qty: z.number().int().min(1).max(20),
+  variantId: z.string().min(1, "Product variant is required."),
+  qty: z
+    .number({ error: "Enter a valid item quantity." })
+    .int("Quantity must be a whole number.")
+    .min(1, "Enter at least one item.")
+    .max(20, "You can order at most 20 of this item."),
 });
 
 export const checkoutSchema = z.object({

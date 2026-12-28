@@ -9,6 +9,52 @@ import {
   OrderError,
 } from "@/server/services/order.service";
 
+const CHECKOUT_FIELD_LABELS: Record<string, string> = {
+  customerName: "Full name",
+  phone: "Mobile number",
+  altPhone: "Alternate phone",
+  email: "Email",
+  district: "District",
+  area: "Area",
+  address: "Full address",
+  customerNote: "Delivery note",
+  shippingZoneId: "Delivery zone",
+  couponCode: "Coupon code",
+  items: "Cart",
+  website: "Request",
+};
+
+function getCheckoutFieldLabel(path: PropertyKey[]): string {
+  const [root, index, field] = path;
+  if (root === "items") {
+    if (typeof index === "number") {
+      if (field === "qty") return `Item ${index + 1} quantity`;
+      if (field === "variantId") return `Item ${index + 1} product`;
+      return `Item ${index + 1}`;
+    }
+    return CHECKOUT_FIELD_LABELS.items;
+  }
+
+  return typeof root === "string"
+    ? (CHECKOUT_FIELD_LABELS[root] ?? "Checkout details")
+    : "Checkout details";
+}
+
+function getExpectedValueLabel(expected: string): string {
+  switch (expected) {
+    case "number":
+      return "a number";
+    case "string":
+      return "text";
+    case "array":
+      return "a list";
+    case "boolean":
+      return "true or false";
+    default:
+      return "a valid value";
+  }
+}
+
 function getClientIp(req: Request): string | null {
   const forwarded = req.headers.get("x-forwarded-for");
   if (forwarded) return forwarded.split(",")[0]?.trim() || null;
@@ -16,12 +62,44 @@ function getClientIp(req: Request): string | null {
 }
 
 export async function POST(req: Request) {
-  const body = await req.json().catch(() => null);
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json(
+      {
+        error: "The order request is invalid. Refresh checkout and try again.",
+      },
+      { status: 400 },
+    );
+  }
+
   const parsed = checkoutSchema.safeParse(body);
 
   if (!parsed.success) {
+    const issues = parsed.error.issues.map((issue) => {
+      const field = getCheckoutFieldLabel(issue.path);
+      let message: string;
+
+      if (issue.code === "invalid_type") {
+        message =
+          issue.input === undefined
+            ? `${field} is required.`
+            : `${field} must be ${getExpectedValueLabel(issue.expected)}.`;
+      } else {
+        message = issue.message.toLowerCase().startsWith(field.toLowerCase())
+          ? issue.message
+          : `${field}: ${issue.message}`;
+      }
+
+      return { field, message };
+    });
+
     return NextResponse.json(
-      { error: parsed.error.issues[0]?.message ?? "Invalid checkout details" },
+      {
+        error: issues.map((issue) => issue.message).join("\n"),
+        issues,
+      },
       { status: 400 },
     );
   }

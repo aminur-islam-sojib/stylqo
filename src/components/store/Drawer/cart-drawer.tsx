@@ -26,7 +26,7 @@ export function CartDrawer() {
     <Sheet open={isOpen} onOpenChange={(open) => !open && closeCart()}>
       <SheetContent
         side="right"
-        className="flex w-full flex-col bg-background sm:max-w-md"
+        className="flex w-full flex-col bg-background sm:max-w-md p-5"
       >
         <SheetHeader className="border-b border-border pb-4 text-left">
           <SheetTitle className="flex items-center gap-2 font-serif text-2xl text-espresso">
@@ -40,7 +40,7 @@ export function CartDrawer() {
         </SheetHeader>
 
         {items.length === 0 ? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center ">
             <ShoppingBag className="h-10 w-10 stroke-[1.25] text-taupe/70" />
             <p className="font-serif text-xl text-espresso">
               Your bag is empty
