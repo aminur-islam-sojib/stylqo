@@ -15,7 +15,7 @@ export function StoreFooter({
   whatsappNumber,
 }: StoreFooterProps) {
   return (
-    <footer className="mt-20 border-t border-border bg-[#F8F8F8]">
+    <footer className=" border-t border-border bg-[#F8F8F8]">
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-14 sm:px-6 md:grid-cols-3 lg:px-8">
         <div className="space-y-3">
           <Logo size="md" />

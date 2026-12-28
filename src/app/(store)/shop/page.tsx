@@ -135,7 +135,7 @@ async function ShopContent({
   return (
     <div className="space-y-6">
       {/* Utility Bar: View Toggle / Mobile Filter + Sort */}
-      <div className="sticky top-24 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-border/70 bg-white/95 py-2 backdrop-blur">
+      <div className="sticky top-24 z-30 flex flex-wrap items-center justify-between gap-3   bg-white/95 py-2 backdrop-blur">
         <div className="flex items-center gap-2.5">
           <ShopViewToggle current={view} />
           <div className="lg:hidden">
@@ -307,7 +307,7 @@ export default function ShopPage({
   return (
     <div className="bg-white">
       {/* Top Editorial Hero Banner */}
-      <section className="relative overflow-hidden border-border bg-white">
+      <section className="relative overflow-hidden border-border bg-white mb-10 lg:mb-10">
         {/* SEPARATE LOCKED BACKGROUND */}
         {SHOP_HERO_BG_SRC ? (
           <div
@@ -370,13 +370,13 @@ export default function ShopPage({
       </section>
 
       {/* Filters + Catalog Grid */}
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6  lg:px-8">
         <Suspense fallback={<ProductGridSkeleton count={6} />}>
           <ShopContent searchParams={searchParams} />
         </Suspense>
 
         {/* Bottom New Arrivals Promo Banner */}
-        <section className="pt-10">
+        <section className="py-10 lg:py-20">
           <div className="relative overflow-hidden rounded-2xl bg-linear-to-r from-[#F6F5F3] via-[#EFECE8] to-[#E5E0D9] px-8 py-14 text-white sm:px-14 sm:py-16   bg-[url('/images/image.png')] bg-cover bg-center bg-no-repeat">
             <div className="max-w-lg">
               <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-white/70">
