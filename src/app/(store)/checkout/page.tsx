@@ -49,8 +49,8 @@ export default function CheckoutPage() {
       <Suspense
         fallback={
           <div className="grid gap-8 lg:grid-cols-12">
-            <div className="h-[520px] animate-pulse rounded-2xl border border-border bg-surface/60 lg:col-span-7" />
-            <div className="h-[360px] animate-pulse rounded-2xl border border-border bg-surface/60 lg:col-span-5" />
+            <div className="h-130 animate-pulse rounded-2xl border border-border bg-surface/60 lg:col-span-7" />
+            <div className="h-90 animate-pulse rounded-2xl border border-border bg-surface/60 lg:col-span-5" />
           </div>
         }
       >
