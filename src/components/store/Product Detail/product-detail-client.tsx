@@ -113,18 +113,52 @@ export function ProductDetailClient({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+    <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
       {/* Left: Gallery */}
-      <div className="space-y-4 lg:col-span-7">
-        <div className="relative aspect-3/4 w-full overflow-hidden rounded-xl border border-border bg-secondary/60">
+      <div className="grid grid-cols-1 gap-4 lg:col-span-7 lg:grid-cols-[4.5rem_minmax(0,1fr)] lg:gap-4">
+        {visibleImages.length > 1 ? (
+          <div className="order-2 flex min-w-0 gap-3 overflow-x-auto pb-1 lg:order-1 lg:flex-col lg:overflow-visible lg:pb-0">
+            {visibleImages.map((img, idx) => (
+              <button
+                key={img.id}
+                type="button"
+                onClick={() => setActiveImageIndex(idx)}
+                aria-label={`View image ${idx + 1} of ${visibleImages.length}`}
+                aria-pressed={idx === activeImageIndex}
+                className={cn(
+                  "relative aspect-3/4 w-20 shrink-0 overflow-hidden rounded-md border bg-secondary/60 transition duration-200 ease-out motion-reduce:transition-none lg:w-full",
+                  idx === activeImageIndex
+                    ? "border-espresso ring-1 ring-espresso"
+                    : "border-border opacity-75 hover:opacity-100",
+                )}
+              >
+                <Image
+                  src={getMediaUrl(img.objectKey)}
+                  alt={img.altText ?? `${product.name} thumbnail ${idx + 1}`}
+                  fill
+                  sizes="80px"
+                  className="object-cover"
+                />
+              </button>
+            ))}
+          </div>
+        ) : null}
+
+        <div
+          className={cn(
+            "relative order-1 aspect-3/4 w-full overflow-hidden rounded-xl border border-border bg-secondary/60 lg:order-2",
+            visibleImages.length > 1 ? "lg:col-start-2" : "lg:col-span-2",
+          )}
+        >
           {activeImage ? (
             <Image
+              key={activeImage.id}
               src={getMediaUrl(activeImage.objectKey)}
               alt={activeImage.altText ?? product.name}
               fill
-              priority
-              sizes="(max-width: 1024px) 100vw, 55vw"
-              className="object-cover"
+              preload
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              className="object-cover motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300"
             />
           ) : (
             <div className="flex h-full w-full flex-col items-center justify-center gap-3 text-taupe/70">
@@ -135,32 +169,6 @@ export function ProductDetailClient({
             </div>
           )}
         </div>
-
-        {visibleImages.length > 1 ? (
-          <div className="grid grid-cols-5 gap-3">
-            {visibleImages.map((img, idx) => (
-              <button
-                key={img.id}
-                type="button"
-                onClick={() => setActiveImageIndex(idx)}
-                className={cn(
-                  "relative aspect-3/4 overflow-hidden rounded-md border bg-secondary/60 transition",
-                  idx === activeImageIndex
-                    ? "border-espresso ring-1 ring-espresso"
-                    : "border-border opacity-75 hover:opacity-100",
-                )}
-              >
-                <Image
-                  src={getMediaUrl(img.objectKey)}
-                  alt={img.altText ?? `${product.name} thumbnail ${idx + 1}`}
-                  fill
-                  sizes="120px"
-                  className="object-cover"
-                />
-              </button>
-            ))}
-          </div>
-        ) : null}
       </div>
 
       {/* Right: Product Info & Picker */}

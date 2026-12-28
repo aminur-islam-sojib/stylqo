@@ -104,7 +104,7 @@ async function ProductContent({
       </div>
 
       {related.length > 0 ? (
-        <section className="border-t border-border pt-12">
+        <section className="border-t border-border py-12">
           <SectionHeader
             title="You May Also Like"
             href={
