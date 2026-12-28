@@ -147,12 +147,12 @@ export default async function HomePage() {
 
       {/* Editorial COD Promo Banner */}
       <section className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#2E160A] via-[#3F2618] to-[#594A3E] px-8 py-14 text-white sm:px-14 sm:py-16">
+        <div className="relative overflow-hidden rounded-2xl bg-linear-to-r from-[#2E160A] via-[#3F2618] to-[#594A3E] px-8 py-14 text-white sm:px-14 sm:py-16   bg-[url('/images/image.png')] bg-cover bg-center bg-no-repeat">
           <div className="max-w-lg">
             <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-white/70">
               Nationwide Delivery
             </p>
-            <h2 className="mt-3 font-serif text-3xl font-medium leading-tight sm:text-4xl">
+            <h2 className="mt-3 font-serif text-3xl font-medium leading-tight sm:text-4xl font-medium">
               No prepay needed. Inspect confidence at your doorstep.
             </h2>
             <p className="mt-3 text-sm text-white/80">
