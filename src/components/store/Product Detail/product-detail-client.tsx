@@ -312,7 +312,7 @@ export function ProductDetailClient({
             <div
               aria-hidden="true"
               className={cn(
-                "pointer-events-none absolute top-[var(--preview-center-y,50%)] z-40 hidden aspect-3/4 max-h-[calc(100dvh-2rem)] w-[min(38vw,26rem)] -translate-y-1/2 overflow-hidden rounded-xl border border-border bg-white shadow-2xl motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-200 lg:block",
+                "pointer-events-none absolute top-(--preview-center-y,50%) z-40 hidden aspect-3/4 max-h-[calc(100dvh-2rem)] w-[min(38vw,26rem)] -translate-y-1/2 overflow-hidden rounded-xl border border-border bg-white shadow-2xl motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-200 lg:block",
                 zoomPreviewSide === "right"
                   ? "left-[calc(100%+1rem)]"
                   : zoomPreviewSide === "left"
