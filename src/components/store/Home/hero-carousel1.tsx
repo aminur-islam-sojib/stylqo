@@ -186,7 +186,7 @@ export function HeroCarousel1({
         </div>
 
         {/* MODEL STAGE (bottom on mobile, right on desktop — only model animates) */}
-        <div className="relative h-[380px] w-full sm:h-[460px] lg:h-auto lg:w-[54%]">
+        <div className="relative h-95 w-full sm:h-115 lg:h-auto lg:w-[54%]">
           {slides.map((slide, i) => {
             const isActive = i === index;
             return (
@@ -194,13 +194,13 @@ export function HeroCarousel1({
                 key={slide.modelSrc}
                 aria-hidden={!isActive}
                 className={cn(
-                  "pointer-events-none absolute inset-x-0 bottom-0 top-2 flex items-end justify-center transition-all duration-[950ms] ease-[cubic-bezier(0.22,1,0.36,1)] lg:top-6 lg:justify-end",
+                  "pointer-events-none absolute inset-x-0 bottom-0 top-2 flex items-end justify-center transition-all duration-950 ease-[cubic-bezier(0.22,1,0.36,1)] lg:top-6 lg:justify-end",
                   isActive
                     ? "translate-y-0 scale-100 opacity-100 lg:translate-x-0"
                     : "translate-y-4 scale-[0.98] opacity-0 lg:translate-y-0 lg:translate-x-7",
                 )}
               >
-                <div className="relative h-full w-full max-w-[460px] lg:max-w-none">
+                <div className="relative h-full w-full max-w-115 lg:max-w-none">
                   <Image
                     src={slide.modelSrc}
                     alt={slide.outfitName}

@@ -16,7 +16,7 @@ export function CollectionCard({ collection }: CollectionCardProps) {
   return (
     <Link
       href={`/collection/${collection.slug}`}
-      className="group relative flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-xl bg-surface p-5"
+      className="group relative flex aspect-4/5 flex-col justify-end overflow-hidden rounded-xl bg-surface p-5"
     >
       {collection.bannerKey ? (
         <Image

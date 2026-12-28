@@ -25,7 +25,6 @@ export const metadata: Metadata = {
 };
 
 // Optional: drop transparent model PNGs in public/images/ and set paths here
-const PROMO_MODEL_SRC: string | null = "/images/image.png"; // e.g., "/images/shop-promo-model.png"
 
 async function getFilterCounts() {
   "use cache";
