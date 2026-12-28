@@ -14,7 +14,6 @@ import {
 import { HeroCarousel } from "@/components/store/Home/hero-carousel";
 import { CollectionCard } from "@/components/store/Home/collection-card";
 import { ProductGrid } from "@/components/store/Home/product-grid";
-import { HeroCarousel1 } from "@/components/store/Home/hero-carousel1";
 
 const TRUST_ITEMS = [
   {
@@ -85,7 +84,7 @@ export default async function HomePage() {
     <div className="bg-background">
       {/* 3-Slide Editorial Hero */}
       {/* <HeroCarousel /> */}
-      <HeroCarousel1 />
+      <HeroCarousel />
 
       {/* 4-Column Trust Strip with Vertical Hairlines */}
       <section className="border-b border-border bg-white">
