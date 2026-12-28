@@ -2,7 +2,13 @@
 
 import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { ArrowRight, Shirt, SlidersHorizontal, X } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   Sheet,
   SheetContent,
@@ -11,9 +17,10 @@ import {
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
-interface FilterOption {
+interface FilterOptionWithCount {
   name: string;
   slug: string;
+  count: number;
 }
 
 interface ColorOption {
@@ -22,11 +29,19 @@ interface ColorOption {
 }
 
 interface ShopFiltersProps {
-  categories: FilterOption[];
-  collections: FilterOption[];
+  categories: FilterOptionWithCount[];
+  collections: FilterOptionWithCount[];
   sizes: string[];
   colors: ColorOption[];
 }
+
+const GENERAL_SIZE_GUIDE = [
+  { size: "S", chest: '38"', length: '27"', shoulder: '17"' },
+  { size: "M", chest: '40"', length: '28"', shoulder: '18"' },
+  { size: "L", chest: '42"', length: '29"', shoulder: '19"' },
+  { size: "XL", chest: '44"', length: '30"', shoulder: '20"' },
+  { size: "XXL", chest: '46"', length: '31"', shoulder: '21"' },
+];
 
 export function ShopFilters({
   categories,
@@ -38,7 +53,7 @@ export function ShopFilters({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [searchInput, setSearchInput] = useState(searchParams.get("q") ?? "");
+  const [guideOpen, setGuideOpen] = useState(false);
 
   const activeCategory = searchParams.get("category") ?? "";
   const activeCollection = searchParams.get("collection") ?? "";
@@ -67,38 +82,19 @@ export function ShopFilters({
   }
 
   function clearAll() {
-    setSearchInput("");
     router.push(pathname);
     setMobileOpen(false);
   }
 
-  function handleSearchSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    updateParam("q", searchInput.trim() || null);
-    setMobileOpen(false);
-  }
-
   const filterBody = (
-    <div className="space-y-6">
-      {/* Search */}
-      <form onSubmit={handleSearchSubmit} className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-taupe" />
-        <input
-          type="search"
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
-          placeholder="Search clothes..."
-          className="h-9 w-full rounded-md border border-border bg-card pl-9 pr-3 text-sm text-espresso outline-none focus:border-espresso"
-        />
-      </form>
-
-      {/* Categories */}
+    <div className="space-y-7">
+      {/* CATEGORY */}
       {categories.length > 0 ? (
         <div>
-          <h3 className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-espresso">
+          <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-espresso">
             Category
           </h3>
-          <div className="flex flex-col gap-1">
+          <div className="space-y-2">
             {categories.map((cat) => {
               const selected = activeCategory === cat.slug;
               return (
@@ -109,14 +105,34 @@ export function ShopFilters({
                     updateParam("category", selected ? null : cat.slug);
                     setMobileOpen(false);
                   }}
-                  className={cn(
-                    "rounded-md px-2.5 py-1.5 text-left text-sm transition",
-                    selected
-                      ? "bg-espresso font-medium text-ivory"
-                      : "text-espresso/80 hover:bg-secondary",
-                  )}
+                  className="flex w-full items-center justify-between gap-2 text-left text-sm transition hover:text-espresso"
                 >
-                  {cat.name}
+                  <span className="flex items-center gap-2.5">
+                    <span
+                      className={cn(
+                        "flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition",
+                        selected
+                          ? "border-espresso bg-espresso"
+                          : "border-espresso/25 bg-white",
+                      )}
+                    >
+                      {selected ? (
+                        <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                      ) : null}
+                    </span>
+                    <span
+                      className={cn(
+                        selected
+                          ? "font-medium text-espresso"
+                          : "text-espresso/80",
+                      )}
+                    >
+                      {cat.name}
+                    </span>
+                  </span>
+                  <span className="text-xs tabular-nums text-taupe">
+                    ({cat.count})
+                  </span>
                 </button>
               );
             })}
@@ -124,13 +140,13 @@ export function ShopFilters({
         </div>
       ) : null}
 
-      {/* Collections */}
+      {/* COLLECTION */}
       {collections.length > 0 ? (
         <div>
-          <h3 className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-espresso">
+          <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-espresso">
             Collection
           </h3>
-          <div className="flex flex-col gap-1">
+          <div className="space-y-2">
             {collections.map((col) => {
               const selected = activeCollection === col.slug;
               return (
@@ -141,14 +157,34 @@ export function ShopFilters({
                     updateParam("collection", selected ? null : col.slug);
                     setMobileOpen(false);
                   }}
-                  className={cn(
-                    "rounded-md px-2.5 py-1.5 text-left text-sm transition",
-                    selected
-                      ? "bg-espresso font-medium text-ivory"
-                      : "text-espresso/80 hover:bg-secondary",
-                  )}
+                  className="flex w-full items-center justify-between gap-2 text-left text-sm transition hover:text-espresso"
                 >
-                  {col.name}
+                  <span className="flex items-center gap-2.5">
+                    <span
+                      className={cn(
+                        "flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition",
+                        selected
+                          ? "border-espresso bg-espresso"
+                          : "border-espresso/25 bg-white",
+                      )}
+                    >
+                      {selected ? (
+                        <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                      ) : null}
+                    </span>
+                    <span
+                      className={cn(
+                        selected
+                          ? "font-medium text-espresso"
+                          : "text-espresso/80",
+                      )}
+                    >
+                      {col.name}
+                    </span>
+                  </span>
+                  <span className="text-xs tabular-nums text-taupe">
+                    ({col.count})
+                  </span>
                 </button>
               );
             })}
@@ -156,10 +192,10 @@ export function ShopFilters({
         </div>
       ) : null}
 
-      {/* Sizes */}
+      {/* SIZE */}
       {sizes.length > 0 ? (
         <div>
-          <h3 className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-espresso">
+          <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-espresso">
             Size
           </h3>
           <div className="flex flex-wrap gap-2">
@@ -174,10 +210,10 @@ export function ShopFilters({
                     setMobileOpen(false);
                   }}
                   className={cn(
-                    "rounded-md border px-3 py-1 text-xs font-medium transition",
+                    "min-w-10 rounded-md border px-2.5 py-1.5 text-xs font-medium transition",
                     selected
-                      ? "border-espresso bg-espresso text-ivory"
-                      : "border-border bg-card text-espresso hover:border-espresso/50",
+                      ? "border-espresso bg-espresso text-white"
+                      : "border-border bg-white text-espresso hover:border-espresso/50",
                   )}
                 >
                   {size}
@@ -188,13 +224,13 @@ export function ShopFilters({
         </div>
       ) : null}
 
-      {/* Colors */}
+      {/* COLOR */}
       {colors.length > 0 ? (
         <div>
-          <h3 className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-espresso">
+          <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-espresso">
             Color
           </h3>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-x-4 gap-y-2.5">
             {colors.map((color) => {
               const selected =
                 activeColor.toLowerCase() === color.name.toLowerCase();
@@ -206,18 +242,26 @@ export function ShopFilters({
                     updateParam("color", selected ? null : color.name);
                     setMobileOpen(false);
                   }}
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition",
-                    selected
-                      ? "border-espresso bg-espresso text-ivory"
-                      : "border-border bg-card text-espresso hover:border-espresso/50",
-                  )}
+                  className="inline-flex items-center gap-2 text-xs transition"
                 >
                   <span
-                    className="h-3 w-3 rounded-full border border-black/15"
-                    style={{ backgroundColor: color.hex ?? "#E6DEC8" }}
+                    className={cn(
+                      "h-3.5 w-3.5 rounded-full border",
+                      selected
+                        ? "border-espresso ring-2 ring-espresso/25"
+                        : "border-black/15",
+                    )}
+                    style={{ backgroundColor: color.hex ?? "#E8E6E3" }}
                   />
-                  {color.name}
+                  <span
+                    className={cn(
+                      selected
+                        ? "font-semibold text-espresso"
+                        : "text-espresso/80 hover:text-espresso",
+                    )}
+                  >
+                    {color.name}
+                  </span>
                 </button>
               );
             })}
@@ -225,16 +269,32 @@ export function ShopFilters({
         </div>
       ) : null}
 
+      {/* Clear Filters */}
       {activeCount > 0 ? (
         <button
           type="button"
           onClick={clearAll}
-          className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-border px-3 py-2 text-xs font-medium text-taupe transition hover:border-espresso hover:text-espresso"
+          className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-border bg-white px-3 py-2 text-xs font-medium text-taupe transition hover:border-espresso hover:text-espresso"
         >
           <X className="h-3.5 w-3.5" />
-          Clear all filters ({activeCount})
+          Clear all ({activeCount})
         </button>
       ) : null}
+
+      {/* Need Help? / Size Guide Card */}
+      <div className="rounded-xl bg-surface p-5 text-center">
+        <Shirt className="mx-auto h-6 w-6 stroke-[1.4] text-espresso/80" />
+        <p className="mt-2.5 text-sm font-semibold text-espresso">Need Help?</p>
+        <p className="mt-0.5 text-xs text-taupe">Find the perfect size.</p>
+        <button
+          type="button"
+          onClick={() => setGuideOpen(true)}
+          className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-espresso underline underline-offset-4 transition hover:text-espresso-soft"
+        >
+          Size Guide
+          <ArrowRight className="h-3 w-3" />
+        </button>
+      </div>
     </div>
   );
 
@@ -244,12 +304,12 @@ export function ShopFilters({
       <button
         type="button"
         onClick={() => setMobileOpen(true)}
-        className="inline-flex h-9 items-center gap-2 rounded-md border border-border bg-card px-3 text-sm font-medium text-espresso lg:hidden"
+        className="inline-flex h-9 items-center gap-2 rounded-md border border-border bg-white px-3 text-sm font-medium text-espresso lg:hidden"
       >
         <SlidersHorizontal className="h-4 w-4" />
         Filters
         {activeCount > 0 ? (
-          <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-espresso px-1 text-[11px] text-ivory">
+          <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-espresso px-1 text-[11px] text-white">
             {activeCount}
           </span>
         ) : null}
@@ -272,6 +332,51 @@ export function ShopFilters({
           <div className="mt-6">{filterBody}</div>
         </SheetContent>
       </Sheet>
+
+      {/* General Size Guide Dialog */}
+      <Dialog open={guideOpen} onOpenChange={setGuideOpen}>
+        <DialogContent className="bg-white sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-serif text-2xl text-espresso">
+              Size Guide
+            </DialogTitle>
+            <p className="text-xs text-taupe">
+              Standard garment measurements in inches. Individual items may also
+              include a specific chart on their product page.
+            </p>
+          </DialogHeader>
+          <div className="mt-2 overflow-x-auto rounded-lg border border-border">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-surface text-xs uppercase tracking-wider text-espresso">
+                <tr>
+                  <th className="px-4 py-2.5 font-semibold">Size</th>
+                  <th className="px-4 py-2.5 font-semibold">Chest</th>
+                  <th className="px-4 py-2.5 font-semibold">Length</th>
+                  <th className="px-4 py-2.5 font-semibold">Shoulder</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {GENERAL_SIZE_GUIDE.map((row) => (
+                  <tr key={row.size}>
+                    <td className="px-4 py-2.5 font-medium text-espresso">
+                      {row.size}
+                    </td>
+                    <td className="px-4 py-2.5 tabular-nums text-taupe">
+                      {row.chest}
+                    </td>
+                    <td className="px-4 py-2.5 tabular-nums text-taupe">
+                      {row.length}
+                    </td>
+                    <td className="px-4 py-2.5 tabular-nums text-taupe">
+                      {row.shoulder}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
