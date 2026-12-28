@@ -161,7 +161,7 @@ async function ShopContent({
 
       {/* Main Split: Sidebar + Products */}
       <div className="flex flex-col gap-10 lg:flex-row lg:items-start">
-        <div className="hidden w-60 shrink-0 self-start lg:sticky lg:top-40 lg:z-20 lg:block lg:max-h-[calc(100dvh-10rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-2">
+        <div className="hidden w-64 shrink-0 self-start lg:sticky lg:top-40 lg:z-20 lg:block">
           <ShopFilters
             categories={counts.categories}
             collections={counts.collections}

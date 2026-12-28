@@ -2,13 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import {
-  ArrowRight,
-  LoaderCircle,
-  Shirt,
-  SlidersHorizontal,
-  X,
-} from "lucide-react";
+import { LoaderCircle, SlidersHorizontal, X } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -302,21 +296,6 @@ export function ShopFilters({
           Clear all ({activeCount})
         </button>
       ) : null}
-
-      {/* Need Help? / Size Guide Card */}
-      <div className="rounded-xl bg-surface p-5 text-center">
-        <Shirt className="mx-auto h-6 w-6 stroke-[1.4] text-espresso/80" />
-        <p className="mt-2.5 text-sm font-semibold text-espresso">Need Help?</p>
-        <p className="mt-0.5 text-xs text-taupe">Find the perfect size.</p>
-        <button
-          type="button"
-          onClick={() => setGuideOpen(true)}
-          className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-espresso underline underline-offset-4 transition hover:text-espresso-soft"
-        >
-          Size Guide
-          <ArrowRight className="h-3 w-3" />
-        </button>
-      </div>
     </div>
   );
 
@@ -343,7 +322,9 @@ export function ShopFilters({
       </button>
 
       {/* Desktop Sidebar */}
-      <aside className="hidden w-60 shrink-0 lg:block">{filterBody}</aside>
+      <aside className="hidden w-64 shrink-0 sticky lg:block">
+        {filterBody}
+      </aside>
 
       {/* Mobile Drawer */}
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
