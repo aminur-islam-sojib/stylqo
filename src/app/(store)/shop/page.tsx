@@ -122,10 +122,21 @@ async function ShopContent({
     getAvailableFilterOptions(),
   ]);
 
+  const resultsTransitionKey = JSON.stringify([
+    sp.q,
+    sp.category,
+    sp.collection,
+    sp.size,
+    sp.color,
+    sort,
+    view,
+    page,
+  ]);
+
   return (
     <div className="space-y-6">
       {/* Utility Bar: View Toggle / Mobile Filter + Sort */}
-      <div className="flex flex-wrap items-center justify-between gap-3 lg:sticky lg:top-[var(--store-header-height,6rem)] lg:z-30 lg:border-b lg:border-border/70 lg:bg-white/95 lg:py-2 lg:backdrop-blur">
+      <div className="sticky top-24 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-border/70 bg-white/95 py-2 backdrop-blur">
         <div className="flex items-center gap-2.5">
           <ShopViewToggle current={view} />
           <div className="lg:hidden">
@@ -150,7 +161,7 @@ async function ShopContent({
 
       {/* Main Split: Sidebar + Products */}
       <div className="flex flex-col gap-10 lg:flex-row lg:items-start">
-        <div className="hidden lg:sticky lg:top-[calc(var(--store-header-height,_6rem)_+_4.25rem)] lg:block lg:max-h-[calc(100dvh_-_var(--store-header-height,_6rem)_-_5.25rem)] lg:w-60 lg:shrink-0 lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:pr-2">
+        <div className="hidden w-60 shrink-0 self-start lg:sticky lg:top-40 lg:z-20 lg:block lg:max-h-[calc(100dvh-10rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-2">
           <ShopFilters
             categories={counts.categories}
             collections={counts.collections}
@@ -161,7 +172,7 @@ async function ShopContent({
 
         <div className="min-w-0 flex-1">
           {result.items.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-surface/50 px-6 py-20 text-center">
+            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-surface/50 px-6 py-20 text-center motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300">
               <p className="font-serif text-2xl font-medium text-espresso">
                 No products found
               </p>
@@ -176,14 +187,20 @@ async function ShopContent({
               </Link>
             </div>
           ) : view === "grid" ? (
-            <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3">
+            <div
+              key={resultsTransitionKey}
+              className="grid grid-cols-2 gap-4 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-300 sm:gap-6 md:grid-cols-3"
+            >
               {result.items.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>
           ) : (
             /* List View */
-            <div className="space-y-4">
+            <div
+              key={resultsTransitionKey}
+              className="space-y-4 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-300"
+            >
               {result.items.map((product) => {
                 const hasDiscount =
                   typeof product.compareAtPrice === "number" &&
@@ -354,13 +371,13 @@ export default function ShopPage({
       </section>
 
       {/* Filters + Catalog Grid */}
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <Suspense fallback={<ProductGridSkeleton count={6} />}>
           <ShopContent searchParams={searchParams} />
         </Suspense>
 
         {/* Bottom New Arrivals Promo Banner */}
-        <section className="  px-4 pt-10 sm:px-6 lg:px-8">
+        <section className="pt-10">
           <div className="relative overflow-hidden rounded-2xl bg-linear-to-r from-[#F6F5F3] via-[#EFECE8] to-[#E5E0D9] px-8 py-14 text-white sm:px-14 sm:py-16   bg-[url('/images/image.png')] bg-cover bg-center bg-no-repeat">
             <div className="max-w-lg">
               <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-white/70">

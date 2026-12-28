@@ -1,8 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, Shirt, SlidersHorizontal, X } from "lucide-react";
+import {
+  ArrowRight,
+  LoaderCircle,
+  Shirt,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -54,6 +60,7 @@ export function ShopFilters({
   const searchParams = useSearchParams();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [isPending, startTransition] = useTransition();
 
   const activeCategory = searchParams.get("category") ?? "";
   const activeCollection = searchParams.get("collection") ?? "";
@@ -78,16 +85,26 @@ export function ShopFilters({
     }
     params.delete("page");
     const qs = params.toString();
-    router.push(qs ? `${pathname}?${qs}` : pathname);
+    startTransition(() => {
+      router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    });
   }
 
   function clearAll() {
-    router.push(pathname);
+    startTransition(() => {
+      router.push(pathname, { scroll: false });
+    });
     setMobileOpen(false);
   }
 
   const filterBody = (
-    <div className="space-y-7">
+    <div
+      aria-busy={isPending}
+      className={cn(
+        "space-y-7 transition-opacity duration-200 motion-reduce:transition-none",
+        isPending && "opacity-60",
+      )}
+    >
       {/* CATEGORY */}
       {categories.length > 0 ? (
         <div>
@@ -101,6 +118,7 @@ export function ShopFilters({
                 <button
                   key={cat.slug}
                   type="button"
+                  disabled={isPending}
                   onClick={() => {
                     updateParam("category", selected ? null : cat.slug);
                     setMobileOpen(false);
@@ -153,6 +171,7 @@ export function ShopFilters({
                 <button
                   key={col.slug}
                   type="button"
+                  disabled={isPending}
                   onClick={() => {
                     updateParam("collection", selected ? null : col.slug);
                     setMobileOpen(false);
@@ -205,6 +224,7 @@ export function ShopFilters({
                 <button
                   key={size}
                   type="button"
+                  disabled={isPending}
                   onClick={() => {
                     updateParam("size", selected ? null : size);
                     setMobileOpen(false);
@@ -238,6 +258,7 @@ export function ShopFilters({
                 <button
                   key={color.name}
                   type="button"
+                  disabled={isPending}
                   onClick={() => {
                     updateParam("color", selected ? null : color.name);
                     setMobileOpen(false);
@@ -273,6 +294,7 @@ export function ShopFilters({
       {activeCount > 0 ? (
         <button
           type="button"
+          disabled={isPending}
           onClick={clearAll}
           className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-border bg-white px-3 py-2 text-xs font-medium text-taupe transition hover:border-espresso hover:text-espresso"
         >
@@ -304,9 +326,14 @@ export function ShopFilters({
       <button
         type="button"
         onClick={() => setMobileOpen(true)}
-        className="inline-flex h-9 items-center gap-2 rounded-md border border-border bg-white px-3 text-sm font-medium text-espresso lg:hidden"
+        aria-busy={isPending}
+        className="inline-flex h-9 items-center gap-2 rounded-md border border-border bg-white px-3 text-sm font-medium text-espresso transition-opacity duration-200 motion-reduce:transition-none lg:hidden"
       >
-        <SlidersHorizontal className="h-4 w-4" />
+        {isPending ? (
+          <LoaderCircle className="h-4 w-4 animate-spin motion-reduce:animate-none" />
+        ) : (
+          <SlidersHorizontal className="h-4 w-4" />
+        )}
         Filters
         {activeCount > 0 ? (
           <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-espresso px-1 text-[11px] text-white">
