@@ -1,19 +1,22 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Image from "next/image";
 import { Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { slugify } from "@/lib/format";
+import { getMediaUrl, slugify } from "@/lib/format";
 import {
   deleteCollectionAction,
   saveCollectionAction,
 } from "@/server/actions/catalog.actions";
+import { ImageUploader, type UploadedImageItem } from "../Image/image-uploader";
 
 interface CollectionRow {
   id: string;
   name: string;
   slug: string;
   description: string | null;
+  bannerKey: string | null;
   sortOrder: number;
   isFeatured: boolean;
   isActive: boolean;
@@ -30,6 +33,7 @@ export function CollectionsManager({
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [description, setDescription] = useState("");
+  const [images, setImages] = useState<UploadedImageItem[]>([]);
   const [sortOrder, setSortOrder] = useState("0");
   const [isFeatured, setIsFeatured] = useState(true);
   const [isActive, setIsActive] = useState(true);
@@ -39,6 +43,7 @@ export function CollectionsManager({
     setName("");
     setSlug("");
     setDescription("");
+    setImages([]);
     setSortOrder("0");
     setIsFeatured(true);
     setIsActive(true);
@@ -49,6 +54,9 @@ export function CollectionsManager({
     setName(col.name);
     setSlug(col.slug);
     setDescription(col.description ?? "");
+    setImages(
+      col.bannerKey ? [{ objectKey: col.bannerKey, isPrimary: true }] : [],
+    );
     setSortOrder(String(col.sortOrder));
     setIsFeatured(col.isFeatured);
     setIsActive(col.isActive);
@@ -62,6 +70,7 @@ export function CollectionsManager({
         name,
         slug: slug || slugify(name),
         description,
+        bannerKey: images[0]?.objectKey ?? null,
         sortOrder: Number(sortOrder) || 0,
         isFeatured,
         isActive,
@@ -131,6 +140,16 @@ export function CollectionsManager({
           />
         </div>
 
+        <div className="space-y-1.5">
+          <label className="text-xs text-taupe">Collection Image</label>
+          <ImageUploader
+            images={images}
+            onChange={setImages}
+            folder="collections"
+            multiple={false}
+          />
+        </div>
+
         <div className="space-y-1">
           <label className="text-xs text-taupe">Sort Order</label>
           <input
@@ -197,8 +216,23 @@ export function CollectionsManager({
             {collections.map((col) => (
               <tr key={col.id} className="hover:bg-secondary/20">
                 <td className="px-4 py-3">
-                  <p className="font-medium text-espresso">{col.name}</p>
-                  <p className="text-xs text-taupe">/{col.slug}</p>
+                  <div className="flex items-center gap-3">
+                    <div className="relative h-12 w-10 shrink-0 overflow-hidden rounded bg-surface">
+                      {col.bannerKey ? (
+                        <Image
+                          src={getMediaUrl(col.bannerKey)}
+                          alt={col.name}
+                          fill
+                          sizes="40px"
+                          className="object-cover"
+                        />
+                      ) : null}
+                    </div>
+                    <div>
+                      <p className="font-medium text-espresso">{col.name}</p>
+                      <p className="text-xs text-taupe">/{col.slug}</p>
+                    </div>
+                  </div>
                 </td>
                 <td className="px-4 py-3 text-center tabular-nums text-espresso">
                   {col._count.products}
