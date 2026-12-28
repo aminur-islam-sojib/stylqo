@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="310 185 1015 645" width="1015" height="645">
+  <title>STYLQO Minimalist Package Tracking Illustration</title>
+  <defs>
+    <!-- Soft translucent backdrop halo dome -->
+    <radialGradient id="outerDomeGrad" gradientUnits="userSpaceOnUse" cx="920" cy="640" r="520">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.045"/>
+      <stop offset="60%" stop-color="#000000" stop-opacity="0.035"/>
+      <stop offset="86%" stop-color="#000000" stop-opacity="0.015"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="innerDomeGrad" gradientUnits="userSpaceOnUse" cx="1005" cy="685" r="285">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.06"/>
+      <stop offset="62%" stop-color="#000000" stop-opacity="0.025"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Soft translucent ground shadow beneath and left of box -->
+    <radialGradient id="shadowWide" gradientUnits="userSpaceOnUse" cx="565" cy="762" r="365">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.16"/>
+      <stop offset="38%" stop-color="#000000" stop-opacity="0.08"/>
+      <stop offset="70%" stop-color="#000000" stop-opacity="0.02"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shadowRight" gradientUnits="userSpaceOnUse" cx="870" cy="778" r="145">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.17"/>
+      <stop offset="55%" stop-color="#000000" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Cardboard box face gradients -->
+    <linearGradient id="topFaceGrad" x1="18%" y1="15%" x2="88%" y2="85%">
+      <stop offset="0%" stop-color="#dec0a1"/>
+      <stop offset="34%" stop-color="#e5c8aa"/>
+      <stop offset="68%" stop-color="#efd4b8"/>
+      <stop offset="100%" stop-color="#edd0b2"/>
+    </linearGradient>
+
+    <linearGradient id="leftFaceGrad" x1="8%" y1="10%" x2="95%" y2="90%">
+      <stop offset="0%" stop-color="#cfa986"/>
+      <stop offset="46%" stop-color="#cca886"/>
+      <stop offset="86%" stop-color="#c39f7d"/>
+      <stop offset="100%" stop-color="#bc9775"/>
+    </linearGradient>
+    <linearGradient id="leftFaceBottomShade" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#4f3723" stop-opacity="0"/>
+      <stop offset="80%" stop-color="#4f3723" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#4a3320" stop-opacity="0.24"/>
+    </linearGradient>
+
+    <linearGradient id="rightFaceGrad" x1="0%" y1="0%" x2="100%" y2="92%">
+      <stop offset="0%" stop-color="#d2b08e"/>
+      <stop offset="28%" stop-color="#dab997"/>
+      <stop offset="78%" stop-color="#dab896"/>
+      <stop offset="100%" stop-color="#cfa984"/>
+    </linearGradient>
+    <linearGradient id="rightFaceBottomShade" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#533923" stop-opacity="0"/>
+      <stop offset="84%" stop-color="#533923" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#533923" stop-opacity="0.18"/>
+    </linearGradient>
+
+    <!-- Black packing tape gradients -->
+    <linearGradient id="tapeTopGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2e2d2d"/>
+      <stop offset="48%" stop-color="#222121"/>
+      <stop offset="100%" stop-color="#181818"/>
+    </linearGradient>
+    <linearGradient id="tapeFlapGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#191818"/>
+      <stop offset="20%" stop-color="#232222"/>
+      <stop offset="100%" stop-color="#141414"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Soft translucent geometric dome backdrop shadow -->
+  <g id="backdrop-arcs">
+    <path d="M 432 520
+             A 470 460 0 0 1 1320 710
+             Q 1310 746 1296 778
+             Q 960 720 640 778
+             Z"
+          fill="url(#outerDomeGrad)"/>
+    <path d="M 852 726
+             A 265 255 0 0 1 1244 606
+             L 1226 752
+             Q 1040 718 852 726 Z"
+          fill="url(#innerDomeGrad)"/>
+  </g>
+
+  <!-- Dashed trajectory arc from box top-right to pin anchor dot -->
+  <g id="tracking-path">
+    <path d="M 776 476 C 818 364, 945 316, 1068 345"
+          fill="none"
+          stroke="#a8a9ad"
+          stroke-width="6.2"
+          stroke-linecap="round"
+          stroke-dasharray="16 20"/>
+  </g>
+
+  <!-- Location pin icon and anchor dot -->
+  <g id="location-pin" fill="#181818">
+    <path fill-rule="evenodd" d="
+      M 1094 189
+      C 1064.2 189, 1040 212.5, 1040 241.8
+      C 1040 278.5, 1081.5 318.8, 1090.6 329.8
+      C 1092.4 332.0, 1095.6 332.0, 1097.4 329.8
+      C 1106.5 318.8, 1148 278.5, 1148 241.8
+      C 1148 212.5, 1123.8 189, 1094 189 Z
+      M 1094 220.4
+      A 22.0 22.0 0 1 0 1094 264.4
+      A 22.0 22.0 0 1 0 1094 220.4 Z"/>
+    <circle cx="1094" cy="355.2" r="11.5"/>
+  </g>
+
+  <!-- Accent burst / motion lines -->
+  <g id="burst-lines" stroke="#181818" stroke-width="11.8" stroke-linecap="round" fill="none">
+    <line x1="1050" y1="473" x2="1028" y2="507"/>
+    <line x1="1093" y1="511" x2="1045" y2="532"/>
+    <line x1="1054" y1="565" x2="1105" y2="572"/>
+  </g>
+
+  <!-- Soft translucent ground shadow -->
+  <g id="box-shadow">
+    <ellipse cx="565" cy="762" rx="365" ry="62" transform="rotate(4.0 565 762)" fill="url(#shadowWide)"/>
+    <ellipse cx="870" cy="778" rx="145" ry="26" transform="rotate(-15.5 870 778)" fill="url(#shadowRight)"/>
+  </g>
+
+  <!-- 3D Isometric Cardboard Shipping Box -->
+  <g id="shipping-box">
+    <!-- Right side face -->
+    <path id="box-right-face"
+          d="M 751 569
+             L 973 503
+             Q 979 501.5 979 508
+             L 977 744
+             Q 977 750 971 752
+             L 757 815
+             Q 752 816.5 752 810
+             Z"
+          fill="url(#rightFaceGrad)"/>
+    <path d="M 751 569
+             L 973 503
+             Q 979 501.5 979 508
+             L 977 744
+             Q 977 750 971 752
+             L 757 815
+             Q 752 816.5 752 810
+             Z"
+          fill="url(#rightFaceBottomShade)"/>
+
+    <!-- Front-left face -->
+    <path id="box-left-face"
+          d="M 421 504
+             L 752 568
+             L 753 811
+             Q 753 817 747 815.5
+             L 429 746
+             Q 422 744.5 422 738
+             L 417 510
+             Q 417 503.5 421 504 Z"
+          fill="url(#leftFaceGrad)"/>
+    <path d="M 421 504
+             L 752 568
+             L 753 811
+             Q 753 817 747 815.5
+             L 429 746
+             Q 422 744.5 422 738
+             L 417 510
+             Q 417 503.5 421 504 Z"
+          fill="url(#leftFaceBottomShade)"/>
+
+    <!-- Top face -->
+    <path id="box-top-face"
+          d="M 419 506
+             L 648 447
+             Q 653 445.8 658 446.8
+             L 974 502.5
+             Q 980 503.5 974 505.5
+             L 756 568.5
+             Q 751 570 746 569
+             L 421 509
+             Q 415.5 507.8 419 506 Z"
+          fill="url(#topFaceGrad)"/>
+
+    <!-- Subtle highlight bevels along cardboard edges -->
+    <g id="box-edge-highlights" fill="none" stroke-linecap="round">
+      <line x1="421" y1="508" x2="751" y2="569" stroke="#f7e3cc" stroke-width="2.2" stroke-opacity="0.82"/>
+      <line x1="752" y1="569" x2="974" y2="504.5" stroke="#f8e6d1" stroke-width="2.0" stroke-opacity="0.72"/>
+      <line x1="752" y1="570" x2="753" y2="813" stroke="#e8ccb0" stroke-width="2.2" stroke-opacity="0.45"/>
+      <line x1="418.5" y1="509" x2="423" y2="740" stroke="#e4c7a9" stroke-width="1.6" stroke-opacity="0.45"/>
+      <line x1="426" y1="744" x2="749" y2="815" stroke="#4c3929" stroke-width="1.6" stroke-opacity="0.45"/>
+      <line x1="756" y1="815" x2="973" y2="750" stroke="#5b432f" stroke-width="1.4" stroke-opacity="0.32"/>
+      <line x1="425" y1="505.5" x2="650" y2="447.5" stroke="#ebd1b5" stroke-width="1.2" stroke-opacity="0.6"/>
+      <line x1="654" y1="447.5" x2="972" y2="503" stroke="#f3dcc2" stroke-width="1.2" stroke-opacity="0.55"/>
+    </g>
+
+    <!-- Black packing tape across top face and folding down right side -->
+    <g id="packing-tape">
+      <path d="M 836 547 L 892 531 L 892 610 Q 892 614.5 887.5 615.8 L 841 629 Q 836 630.2 836 625.2 Z"
+            fill="#5b4128" fill-opacity="0.16"/>
+      <path d="M 833 544.8
+               L 889 528.8
+               L 889 608
+               Q 889 612.5 884.5 613.8
+               L 838 627
+               Q 833 628.2 833 623.2
+               Z"
+            fill="url(#tapeFlapGrad)"/>
+      <polygon points="520,480.3 583,464.0 889,528.8 833,544.8"
+               fill="url(#tapeTopGrad)"/>
+      <line x1="833.5" y1="544.7" x2="888.5" y2="528.9" stroke="#3c3b3b" stroke-width="1.1" stroke-opacity="0.72"/>
+    </g>
+
+    <!-- STYLQO serif wordmark rendered as crisp vector paths in perspective -->
+    <g id="brand-wordmark" fill="#171616"
+       transform="matrix(1.0018, 0.2054, 0, 1.0000, 494.00, 661.00)">
+      <path d="M 11.04 -31.42 Q 11.75 -31.42 12.56 -31.33 Q 13.38 -31.24 14.15 -31.08 Q 14.92 -30.93 15.55 -30.77 Q 16.19 -30.62 16.54 -30.45 L 16.54 -25.56 L 16.15 -25.56 Q 16.15 -27.68 14.69 -28.89 Q 13.24 -30.10 11.18 -30.10 Q 8.76 -30.10 7.26 -28.58 Q 5.76 -27.06 5.76 -25.04 Q 5.76 -24.20 6.13 -23.08 Q 6.51 -21.96 7.52 -20.99 L 16.19 -12.98 Q 17.51 -11.75 17.95 -10.34 Q 18.39 -8.93 18.39 -7.61 Q 18.39 -3.96 16.17 -1.67 Q 13.95 0.62 10.16 0.62 Q 9.11 0.62 7.68 0.40 Q 6.25 0.18 4.90 -0.37 Q 3.56 -0.92 2.68 -1.80 Q 2.55 -2.51 2.55 -3.56 Q 2.55 -4.62 2.72 -5.78 Q 2.90 -6.95 3.21 -7.92 L 3.61 -7.92 Q 3.39 -5.68 4.18 -4.00 Q 4.97 -2.33 6.49 -1.47 Q 8.01 -0.62 9.94 -0.70 Q 12.36 -0.84 14.10 -2.40 Q 15.84 -3.96 15.84 -6.60 Q 15.84 -7.88 15.40 -8.91 Q 14.96 -9.94 14.12 -10.69 L 5.68 -18.52 Q 4.36 -19.76 3.83 -21.23 Q 3.30 -22.70 3.30 -23.98 Q 3.30 -25.83 4.18 -27.54 Q 5.06 -29.26 6.80 -30.34 Q 8.54 -31.42 11.04 -31.42 Z M 16.54 -30.98 L 16.54 -30.05 L 13.20 -30.05 L 13.20 -30.98 L 16.54 -30.98 Z M 36.94 -30.67 L 36.94 -0.00 L 34.08 -0.00 L 34.08 -30.67 L 36.94 -30.67 Z M 48.25 -30.84 L 48.25 -29.52 L 22.77 -29.52 L 22.77 -30.84 L 48.25 -30.84 Z M 48.25 -29.66 L 48.25 -26.09 L 47.81 -26.14 L 47.81 -26.88 Q 47.81 -27.98 47.04 -28.73 Q 46.27 -29.48 45.21 -29.52 L 45.21 -29.66 L 48.25 -29.66 Z M 48.25 -31.64 L 48.25 -30.36 L 42.88 -30.84 Q 43.85 -30.84 44.92 -30.97 Q 46.00 -31.11 46.92 -31.28 Q 47.85 -31.46 48.25 -31.64 Z M 34.21 -3.21 L 34.21 -0.00 L 30.69 -0.00 L 30.69 -0.44 Q 30.69 -0.44 30.97 -0.44 Q 31.26 -0.44 31.26 -0.44 Q 32.41 -0.44 33.22 -1.25 Q 34.03 -2.07 34.08 -3.21 L 34.21 -3.21 Z M 36.81 -3.21 L 36.94 -3.21 Q 36.98 -2.07 37.79 -1.25 Q 38.61 -0.44 39.75 -0.44 Q 39.75 -0.44 40.04 -0.44 Q 40.33 -0.44 40.33 -0.44 L 40.33 -0.00 L 36.81 -0.00 L 36.81 -3.21 Z M 25.81 -29.66 L 25.81 -29.52 Q 24.71 -29.48 23.96 -28.73 Q 23.21 -27.98 23.21 -26.88 L 23.21 -26.14 L 22.77 -26.09 L 22.77 -29.66 L 25.81 -29.66 Z M 22.77 -31.64 Q 23.21 -31.46 24.11 -31.28 Q 25.01 -31.11 26.11 -30.97 Q 27.21 -30.84 28.14 -30.84 L 22.77 -30.36 L 22.77 -31.64 Z M 56.49 -30.76 L 65.11 -14.70 L 63.22 -13.16 L 52.71 -30.76 L 56.49 -30.76 Z M 65.73 -14.17 L 65.73 -0.00 L 62.87 -0.00 L 62.87 -14.17 L 65.73 -14.17 Z M 73.56 -30.76 L 76.25 -30.76 L 65.42 -13.24 L 63.84 -13.73 L 73.56 -30.76 Z M 71.76 -27.63 Q 72.15 -28.25 71.97 -28.88 Q 71.80 -29.52 71.31 -29.94 Q 70.83 -30.36 70.22 -30.36 Q 70.22 -30.36 69.95 -30.36 Q 69.69 -30.36 69.69 -30.36 L 69.69 -30.80 L 79.46 -30.80 L 79.46 -30.36 L 78.84 -30.36 Q 77.48 -30.36 76.29 -29.57 Q 75.10 -28.78 74.40 -27.76 L 71.76 -27.63 Z M 58.16 -27.63 L 54.47 -27.76 Q 53.85 -28.78 52.66 -29.57 Q 51.47 -30.36 50.07 -30.36 L 49.45 -30.36 L 49.45 -30.80 L 60.27 -30.80 L 60.27 -30.36 Q 60.27 -30.36 59.98 -30.36 Q 59.70 -30.36 59.70 -30.36 Q 58.73 -30.36 58.22 -29.46 Q 57.72 -28.56 58.16 -27.63 Z M 62.96 -3.21 L 62.96 -0.00 L 59.48 -0.00 L 59.48 -0.44 Q 59.48 -0.44 59.74 -0.44 Q 60.01 -0.44 60.05 -0.44 Q 61.20 -0.44 62.01 -1.25 Q 62.83 -2.07 62.87 -3.21 L 62.96 -3.21 Z M 65.60 -3.21 L 65.73 -3.21 Q 65.73 -2.07 66.56 -1.25 Q 67.40 -0.44 68.55 -0.44 Q 68.55 -0.44 68.81 -0.44 Q 69.07 -0.44 69.07 -0.44 L 69.07 -0.00 L 65.60 -0.00 L 65.60 -3.21 Z M 90.75 -30.80 L 90.75 -0.00 L 87.89 -0.00 L 87.89 -30.80 L 90.75 -30.80 Z M 102.63 -1.36 L 102.63 -0.00 L 90.62 -0.00 L 90.62 -1.36 L 102.63 -1.36 Z M 105.31 -7.13 L 102.76 -0.00 L 95.46 -0.00 L 97.04 -1.36 Q 99.37 -1.36 100.84 -2.09 Q 102.32 -2.82 103.24 -4.14 Q 104.17 -5.46 104.87 -7.13 L 105.31 -7.13 Z M 88.02 -3.21 L 88.02 -0.00 L 84.50 -0.00 L 84.50 -0.44 Q 84.50 -0.44 84.78 -0.44 Q 85.07 -0.44 85.07 -0.44 Q 86.22 -0.44 87.03 -1.25 Q 87.84 -2.07 87.89 -3.21 L 88.02 -3.21 Z M 88.02 -27.59 L 87.89 -27.59 Q 87.84 -28.73 87.03 -29.54 Q 86.22 -30.36 85.07 -30.36 Q 85.07 -30.36 84.78 -30.36 Q 84.50 -30.36 84.50 -30.36 L 84.50 -30.80 L 88.02 -30.80 L 88.02 -27.59 Z M 90.62 -27.59 L 90.62 -30.80 L 94.14 -30.80 L 94.14 -30.36 Q 94.09 -30.36 93.82 -30.36 Q 93.56 -30.36 93.56 -30.36 Q 92.42 -30.36 91.60 -29.54 Q 90.79 -28.73 90.75 -27.59 L 90.62 -27.59 Z M 127.46 0.62 L 127.90 -0.53 Q 128.69 -0.53 129.99 -0.22 Q 131.29 0.09 133.00 0.64 Q 134.72 1.19 136.81 1.98 Q 138.90 2.77 141.27 3.74 Q 143.65 4.71 146.29 5.85 Q 148.76 6.91 151.64 7.41 Q 154.52 7.92 157.47 7.74 Q 160.42 7.57 163.08 6.58 Q 165.74 5.59 167.77 3.70 L 167.94 3.92 Q 167.63 4.75 166.46 5.96 Q 165.30 7.17 163.36 8.29 Q 161.43 9.42 158.81 10.05 Q 156.19 10.69 152.96 10.42 Q 149.73 10.16 145.94 8.54 Q 143.92 7.66 141.63 6.47 Q 139.34 5.28 136.92 4.09 Q 134.50 2.90 132.10 1.95 Q 129.71 1.01 127.46 0.62 Z M 127.95 -31.42 Q 132.61 -31.42 136.15 -29.41 Q 139.69 -27.41 141.69 -23.80 Q 143.70 -20.20 143.70 -15.40 Q 143.70 -10.60 141.69 -6.99 Q 139.69 -3.39 136.13 -1.38 Q 132.57 0.62 127.95 0.62 Q 123.28 0.62 119.71 -1.38 Q 116.15 -3.39 114.15 -6.99 Q 112.15 -10.60 112.15 -15.40 Q 112.15 -20.20 114.15 -23.80 Q 116.15 -27.41 119.71 -29.41 Q 123.28 -31.42 127.95 -31.42 Z M 127.95 -0.70 Q 131.69 -0.70 134.48 -2.55 Q 137.27 -4.40 138.83 -7.70 Q 140.40 -11.00 140.40 -15.40 Q 140.40 -19.80 138.83 -23.10 Q 137.27 -26.40 134.48 -28.25 Q 131.69 -30.10 127.95 -30.10 Q 124.21 -30.10 121.39 -28.25 Q 118.57 -26.40 117.01 -23.10 Q 115.45 -19.80 115.45 -15.40 Q 115.45 -11.00 117.03 -7.70 Q 118.62 -4.40 121.43 -2.55 Q 124.25 -0.70 127.95 -0.70 Z M 171.82 -31.42 Q 176.52 -31.42 180.08 -29.41 Q 183.65 -27.41 185.65 -23.80 Q 187.66 -20.20 187.66 -15.40 Q 187.66 -10.60 185.65 -6.99 Q 183.65 -3.39 180.08 -1.38 Q 176.52 0.62 171.82 0.62 Q 167.15 0.62 163.58 -1.38 Q 160.02 -3.39 158.02 -6.99 Q 156.02 -10.60 156.02 -15.40 Q 156.02 -20.20 158.02 -23.80 Q 160.02 -27.41 163.58 -29.41 Q 167.15 -31.42 171.82 -31.42 Z M 171.82 -0.70 Q 175.56 -0.70 178.35 -2.55 Q 181.14 -4.40 182.70 -7.70 Q 184.27 -11.00 184.27 -15.40 Q 184.27 -19.80 182.70 -23.10 Q 181.14 -26.40 178.35 -28.25 Q 175.56 -30.10 171.82 -30.10 Q 168.12 -30.10 165.32 -28.25 Q 162.53 -26.40 160.97 -23.10 Q 159.41 -19.80 159.41 -15.40 Q 159.41 -11.00 160.97 -7.70 Q 162.53 -4.40 165.32 -2.55 Q 168.12 -0.70 171.82 -0.70 Z"/>
+    </g>
+  </g>
+</svg>
