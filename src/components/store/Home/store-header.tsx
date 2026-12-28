@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Heart, Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { Logo } from "@/components/shared/logo";
@@ -38,6 +38,7 @@ export function StoreHeader({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [showAnnouncement, setShowAnnouncement] = useState(true);
   const [mounted, setMounted] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
 
   const openCart = useCartStore((s) => s.openCart);
   const storeCount = useCartStore((s) =>
@@ -48,10 +49,33 @@ export function StoreHeader({
     setMounted(true);
   }, []);
 
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+
+    const updateHeaderHeight = () => {
+      document.documentElement.style.setProperty(
+        "--store-header-height",
+        `${header.getBoundingClientRect().height}px`,
+      );
+    };
+    const resizeObserver = new ResizeObserver(updateHeaderHeight);
+    resizeObserver.observe(header);
+    updateHeaderHeight();
+
+    return () => {
+      resizeObserver.disconnect();
+      document.documentElement.style.removeProperty("--store-header-height");
+    };
+  }, []);
+
   const displayCount = mounted ? storeCount : cartCount;
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border bg-background/95 backdrop-blur">
+    <header
+      ref={headerRef}
+      className="sticky top-0 z-40 w-full border-b border-border bg-background/95 backdrop-blur"
+    >
       {announcementBar && showAnnouncement ? (
         <div className="relative bg-espresso px-10 py-2 text-center text-xs font-medium tracking-wide text-white">
           <span>{announcementBar}</span>

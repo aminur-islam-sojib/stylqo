@@ -125,7 +125,7 @@ async function ShopContent({
   return (
     <div className="space-y-6">
       {/* Utility Bar: View Toggle / Mobile Filter + Sort */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 lg:sticky lg:top-[var(--store-header-height,6rem)] lg:z-30 lg:border-b lg:border-border/70 lg:bg-white/95 lg:py-2 lg:backdrop-blur">
         <div className="flex items-center gap-2.5">
           <ShopViewToggle current={view} />
           <div className="lg:hidden">
@@ -149,8 +149,8 @@ async function ShopContent({
       </div>
 
       {/* Main Split: Sidebar + Products */}
-      <div className="flex flex-col gap-10 lg:flex-row">
-        <div className="hidden lg:block">
+      <div className="flex flex-col gap-10 lg:flex-row lg:items-start">
+        <div className="hidden lg:sticky lg:top-[calc(var(--store-header-height,_6rem)_+_4.25rem)] lg:block lg:max-h-[calc(100dvh_-_var(--store-header-height,_6rem)_-_5.25rem)] lg:w-60 lg:shrink-0 lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:pr-2">
           <ShopFilters
             categories={counts.categories}
             collections={counts.collections}
