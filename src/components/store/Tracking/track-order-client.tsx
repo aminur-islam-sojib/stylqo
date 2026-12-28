@@ -286,7 +286,7 @@ export function TrackOrderClient({
           {/* Status-tinted Header Strip */}
           <div
             className={cn(
-              "border-b border-border/80 bg-gradient-to-br px-5 py-6 sm:px-7",
+              "border-b border-border/80 bg-linear-to-br px-5 py-6 sm:px-7",
               statusInfo.headerTint,
             )}
           >
@@ -386,7 +386,7 @@ export function TrackOrderClient({
                           </div>
                           <p
                             className={cn(
-                              "mt-2.5 max-w-[96px] text-xs leading-snug",
+                              "mt-2.5 max-w-24 text-xs leading-snug",
                               isCurrent || isDone
                                 ? "font-semibold text-espresso"
                                 : "text-taupe",
@@ -413,7 +413,7 @@ export function TrackOrderClient({
                         {!isLast && (
                           <span
                             className={cn(
-                              "absolute left-[15px] top-8 h-[calc(100%-8px)] w-0.5",
+                              "absolute left-3.75 top-8 h-[calc(100%-8px)] w-0.5",
                               isDone ? "bg-espresso" : "bg-border",
                             )}
                           />
@@ -487,7 +487,7 @@ export function TrackOrderClient({
                   className="flex items-center justify-between gap-4 py-3.5"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#F5F5F5]">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-surface">
                       <ShoppingBag className="h-4 w-4 text-taupe/60" />
                     </div>
                     <div className="min-w-0">
