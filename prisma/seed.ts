@@ -33,9 +33,15 @@ async function main() {
     },
   });
 
-  // 2. Admin user (change password via .env in production!)
+  // 2. Admin user (SEED_ADMIN_PASSWORD is required in production)
   const adminEmail = process.env.SEED_ADMIN_EMAIL ?? "admin@stylqo.com";
-  const adminPassword = process.env.SEED_ADMIN_PASSWORD ?? "ChangeMe123!";
+  const envAdminPassword = process.env.SEED_ADMIN_PASSWORD?.trim();
+  if (!envAdminPassword && process.env.NODE_ENV === "production") {
+    throw new Error(
+      "SEED_ADMIN_PASSWORD must be set when running seed in production",
+    );
+  }
+  const adminPassword = envAdminPassword || "ChangeMe123!";
   const passwordHash = await bcrypt.hash(adminPassword, 12);
 
   await prisma.user.upsert({
