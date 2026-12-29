@@ -45,7 +45,7 @@ export default async function EditProductPage({
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to Products
         </Link>
-        <h1 className="mt-1 font-serif text-3xl font-semibold text-espresso">
+        <h1 className="mt-1 font-sans text-3xl font-semibold text-espresso">
           Edit Product
         </h1>
       </div>

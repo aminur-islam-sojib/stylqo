@@ -115,7 +115,7 @@ export default async function AdminOrdersPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-serif text-3xl font-semibold text-espresso">
+          <h1 className="font-sans text-3xl font-semibold text-espresso">
             Orders
           </h1>
           <p className="text-sm text-taupe">

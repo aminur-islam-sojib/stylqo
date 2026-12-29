@@ -3,9 +3,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Heart, Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { Logo } from "@/components/shared/logo";
 import { useCartStore } from "@/store/cart.store";
+import { cn } from "@/lib/utils";
 import {
   Sheet,
   SheetContent,
@@ -35,6 +37,7 @@ export function StoreHeader({
   cartCount = 0,
   wishlistCount = 0,
 }: StoreHeaderProps) {
+  const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [showAnnouncement, setShowAnnouncement] = useState(true);
   const [mounted, setMounted] = useState(false);
@@ -50,29 +53,54 @@ export function StoreHeader({
 
   const displayCount = mounted ? storeCount : cartCount;
 
+  const isActive = (href: string) => {
+    if (href === "/shop") return pathname === "/shop";
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
+
+  const desktopLinkCls = (active: boolean) =>
+    cn(
+      "relative whitespace-nowrap py-1 text-sm font-medium transition-colors",
+      "after:absolute after:bottom-0 after:left-0 after:h-[1.5px] after:w-full after:origin-left after:bg-espresso after:transition-transform after:duration-200",
+      active
+        ? "text-espresso after:scale-x-100"
+        : "text-espresso/65 hover:text-espresso after:scale-x-0 hover:after:scale-x-100",
+    );
+
+  const mobileLinkCls = (active: boolean) =>
+    cn(
+      "flex items-center justify-between rounded-lg px-3.5 py-2.5 text-sm transition-colors",
+      active
+        ? "bg-secondary font-semibold text-espresso"
+        : "font-medium text-espresso/80 hover:bg-secondary/70 hover:text-espresso",
+    );
+
+  const accountHref = isLoggedIn ? "/account" : "/login";
+
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border bg-background/95 backdrop-blur">
       {announcementBar && showAnnouncement ? (
-        <div className="relative bg-espresso px-10 py-2 text-center text-xs font-medium tracking-wide text-white">
-          <span>{announcementBar}</span>
+        <div className="relative bg-espresso px-9 py-2 text-center text-[11px] font-medium tracking-wide text-white sm:px-10 sm:text-xs">
+          <span className="line-clamp-1">{announcementBar}</span>
           <button
             type="button"
             onClick={() => setShowAnnouncement(false)}
             aria-label="Dismiss announcement"
-            className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-0.5 text-white/75 transition hover:text-white"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-white/75 transition hover:text-white sm:right-3"
           >
             <X className="h-3.5 w-3.5" />
           </button>
         </div>
       ) : null}
 
-      <div className="mx-auto grid h-16 max-w-7xl grid-cols-3 items-center px-4 sm:px-6 lg:px-8">
+      {/* Mobile: flex justify-between (no empty middle column) | Desktop: 3-col centered nav */}
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6 md:grid md:grid-cols-3 lg:px-8">
         {/* Left: Mobile toggle + Logo */}
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
-            className="inline-flex items-center justify-center rounded-md p-2 text-espresso hover:bg-secondary md:hidden"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-espresso transition hover:bg-secondary md:hidden"
             aria-label="Open menu"
           >
             <Menu className="h-5 w-5" />
@@ -80,36 +108,36 @@ export function StoreHeader({
           <Logo size="md" />
         </div>
 
-        {/* Center: Navigation */}
-        <nav className="hidden items-center justify-center gap-7 md:flex">
-          <Link
-            href="/shop"
-            className="text-sm font-medium text-espresso/85 transition hover:text-espresso"
-          >
+        {/* Center: Desktop Navigation */}
+        <nav className="hidden items-center justify-center gap-5 md:flex lg:gap-7">
+          <Link href="/shop" className={desktopLinkCls(isActive("/shop"))}>
             Shop All
           </Link>
-          {categories.slice(0, 3).map((cat) => (
-            <Link
-              key={cat.id}
-              href={`/category/${cat.slug}`}
-              className="text-sm font-medium text-espresso/85 transition hover:text-espresso"
-            >
-              {cat.name}
-            </Link>
-          ))}
+          {categories.slice(0, 3).map((cat) => {
+            const href = `/category/${cat.slug}`;
+            return (
+              <Link
+                key={cat.id}
+                href={href}
+                className={desktopLinkCls(isActive(href))}
+              >
+                {cat.name}
+              </Link>
+            );
+          })}
           <Link
             href="/track-order"
-            className="text-sm font-medium text-taupe transition hover:text-espresso"
+            className={desktopLinkCls(isActive("/track-order"))}
           >
             Track Order
           </Link>
         </nav>
 
         {/* Right: Utility Icons */}
-        <div className="flex items-center justify-end gap-1 sm:gap-2">
+        <div className="flex shrink-0 items-center justify-end gap-0.5 sm:gap-1.5">
           <Link
             href="/shop?focus=search"
-            className="rounded-md p-2 text-espresso transition hover:bg-secondary"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-espresso transition hover:bg-secondary"
             aria-label="Search products"
           >
             <Search className="h-4.75 w-4.75 stroke-[1.75]" />
@@ -117,20 +145,30 @@ export function StoreHeader({
 
           <Link
             href="/wishlist"
-            className="relative hidden rounded-md p-2 text-espresso transition hover:bg-secondary sm:inline-flex"
+            className={cn(
+              "relative hidden h-9 w-9 items-center justify-center rounded-md text-espresso transition hover:bg-secondary sm:inline-flex",
+              isActive("/wishlist") && "bg-secondary",
+            )}
             aria-label="Wishlist"
           >
-            <Heart className="h-4.75 w-4.75 stroke-[1.75]" />
+            <Heart
+              className={cn(
+                "h-4.75 w-4.75 stroke-[1.75]",
+                isActive("/wishlist") && "fill-espresso",
+              )}
+            />
             {wishlistCount > 0 ? (
               <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-espresso px-1 text-[10px] font-semibold text-white">
                 {wishlistCount}
               </span>
             ) : null}
           </Link>
-
           <Link
-            href={isLoggedIn ? "/account" : "/login"}
-            className="rounded-md p-2 text-espresso transition hover:bg-secondary"
+            href={accountHref}
+            className={cn(
+              "inline-flex h-9 w-9 items-center justify-center rounded-md text-espresso transition hover:bg-secondary",
+              isActive(accountHref) && "bg-secondary",
+            )}
             aria-label="Account"
           >
             <User className="h-4.75 w-4.75 stroke-[1.75]" />
@@ -139,7 +177,7 @@ export function StoreHeader({
           <button
             type="button"
             onClick={openCart}
-            className="relative rounded-md p-2 text-espresso transition hover:bg-secondary"
+            className="relative inline-flex h-9 w-9 items-center justify-center rounded-md text-espresso transition hover:bg-secondary"
             aria-label="Open cart"
           >
             <ShoppingBag className="h-4.75 w-4.75 stroke-[1.75]" />
@@ -154,44 +192,62 @@ export function StoreHeader({
 
       {/* Mobile Nav Drawer */}
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="left" className="w-72 bg-background">
+        <SheetContent side="left" className="w-[min(82vw,300px)] bg-background">
           <SheetHeader className="border-b border-border pb-4 text-left">
             <SheetTitle>
               <Logo size="sm" />
             </SheetTitle>
           </SheetHeader>
 
-          <nav className="mt-6 flex flex-col gap-2">
+          <nav className="mt-5 flex flex-col gap-1">
             <Link
               href="/shop"
               onClick={() => setMobileOpen(false)}
-              className="rounded-md px-3 py-2 text-sm font-medium text-espresso hover:bg-secondary"
+              className={mobileLinkCls(isActive("/shop"))}
             >
               Shop All
             </Link>
-            {categories.map((cat) => (
-              <Link
-                key={cat.id}
-                href={`/category/${cat.slug}`}
-                onClick={() => setMobileOpen(false)}
-                className="rounded-md px-3 py-2 text-sm font-medium text-espresso hover:bg-secondary"
-              >
-                {cat.name}
-              </Link>
-            ))}
+            {categories.map((cat) => {
+              const href = `/category/${cat.slug}`;
+              return (
+                <Link
+                  key={cat.id}
+                  href={href}
+                  onClick={() => setMobileOpen(false)}
+                  className={mobileLinkCls(isActive(href))}
+                >
+                  {cat.name}
+                </Link>
+              );
+            })}
+
+            <div className="my-3 h-px bg-border/80" />
+
             <Link
               href="/wishlist"
               onClick={() => setMobileOpen(false)}
-              className="rounded-md px-3 py-2 text-sm font-medium text-espresso hover:bg-secondary"
+              className={mobileLinkCls(isActive("/wishlist"))}
             >
-              Wishlist
+              <span>Wishlist</span>
+              {wishlistCount > 0 ? (
+                <span className="rounded-full bg-espresso px-2 py-0.5 text-[10px] font-semibold text-white">
+                  {wishlistCount}
+                </span>
+              ) : null}
             </Link>
             <Link
               href="/track-order"
               onClick={() => setMobileOpen(false)}
-              className="rounded-md px-3 py-2 text-sm font-medium text-taupe hover:bg-secondary"
+              className={mobileLinkCls(isActive("/track-order"))}
             >
               Track Order
+            </Link>
+            <Link
+              href={accountHref}
+              onClick={() => setMobileOpen(false)}
+              className={mobileLinkCls(isActive(accountHref))}
+            >
+              {isLoggedIn ? "My Account" : "Sign In"}
             </Link>
           </nav>
         </SheetContent>

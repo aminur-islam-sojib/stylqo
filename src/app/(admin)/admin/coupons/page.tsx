@@ -9,7 +9,7 @@ export default async function AdminCouponsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-serif text-3xl font-semibold text-espresso">
+        <h1 className="font-sans text-3xl font-semibold text-espresso">
           Coupons
         </h1>
         <p className="text-sm text-taupe">

@@ -58,7 +58,7 @@ export default async function AdminOrderDetailPage({
             Back to Orders
           </Link>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-serif text-3xl font-semibold text-espresso">
+            <h1 className="font-sans text-3xl font-semibold text-espresso">
               {order.orderNo}
             </h1>
             <OrderStatusBadge status={order.orderStatus} />

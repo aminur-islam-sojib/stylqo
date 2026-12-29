@@ -13,7 +13,9 @@ export default async function AdminLayout({
   return (
     <div className="flex min-h-screen bg-background">
       <AdminSidebar userName={user.name} />
-      <main className="flex-1 overflow-x-hidden p-6 lg:p-8">{children}</main>
+      <main className="flex-1 overflow-x-hidden p-6 font-sans lg:p-8">
+        {children}
+      </main>
     </div>
   );
 }
