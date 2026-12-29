@@ -1,10 +1,11 @@
 import { Suspense } from "react";
 import { prisma } from "@/server/db/prisma";
+import { getCurrentUser } from "@/server/auth/guards";
 import { getDistricts } from "@/lib/bd-geo";
 import { CheckoutClient } from "@/components/store/Checkout/checkout-client";
 
 async function CheckoutLoader() {
-  const [shippingZones, setting] = await Promise.all([
+  const [shippingZones, setting, user] = await Promise.all([
     prisma.shippingZone.findMany({
       where: { isActive: true },
       orderBy: { fee: "asc" },
@@ -18,6 +19,7 @@ async function CheckoutLoader() {
     prisma.storeSetting.findFirst({
       select: { freeShippingMin: true },
     }),
+    getCurrentUser(),
   ]);
 
   const districts = getDistricts();
@@ -27,6 +29,15 @@ async function CheckoutLoader() {
       shippingZones={shippingZones}
       freeShippingMin={setting?.freeShippingMin ?? 0}
       districts={districts}
+      initialCustomer={
+        user
+          ? {
+              name: user.name,
+              phone: user.phone ?? "",
+              email: user.email,
+            }
+          : undefined
+      }
     />
   );
 }

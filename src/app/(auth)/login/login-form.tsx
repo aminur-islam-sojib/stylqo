@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
 import {
   loginAction,
   type AuthActionState,
@@ -13,6 +14,10 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
     loginAction,
     initialState,
   );
+
+  const registerHref = nextPath
+    ? `/register?next=${encodeURIComponent(nextPath)}`
+    : "/register";
 
   return (
     <form action={formAction} className="space-y-4">
@@ -28,9 +33,13 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
           type="email"
           required
           autoComplete="email"
+          defaultValue={state.values?.email ?? ""}
           placeholder="you@example.com"
           className="w-full rounded-md border border-sand bg-white px-3 py-2 text-sm text-espresso outline-none focus:border-espresso"
         />
+        {state.fieldErrors?.email ? (
+          <p className="text-xs text-red-700">{state.fieldErrors.email}</p>
+        ) : null}
       </div>
 
       <div className="space-y-1.5">
@@ -46,6 +55,9 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
           placeholder="••••••••"
           className="w-full rounded-md border border-sand bg-white px-3 py-2 text-sm text-espresso outline-none focus:border-espresso"
         />
+        {state.fieldErrors?.password ? (
+          <p className="text-xs text-red-700">{state.fieldErrors.password}</p>
+        ) : null}
       </div>
 
       {state.error ? (
@@ -61,6 +73,16 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
       >
         {isPending ? "Signing in..." : "Sign in"}
       </button>
+
+      <p className="pt-1 text-center text-xs text-taupe">
+        Don&apos;t have an account?{" "}
+        <Link
+          href={registerHref}
+          className="font-medium text-espresso underline underline-offset-4 hover:text-espresso-soft"
+        >
+          Create one
+        </Link>
+      </p>
     </form>
   );
 }

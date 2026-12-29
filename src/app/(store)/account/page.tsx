@@ -8,13 +8,14 @@ import { getWishlistIds } from "@/server/services/wishlist.service";
 import { logoutAction } from "@/server/actions/auth.actions";
 import { formatBDT } from "@/lib/format";
 import { OrderStatusBadge } from "@/components/admin/order-status-badge";
+import { AccountSettings } from "@/components/store/Account/account-settings";
 
 export const metadata: Metadata = {
   title: "My Account",
 };
 
 async function AccountContent() {
-  const user = await requireUser();
+  const user = await requireUser("/account");
 
   const [orders, wishlistIds] = await Promise.all([
     prisma.order.findMany({
@@ -23,7 +24,6 @@ async function AccountContent() {
       select: {
         id: true,
         orderNo: true,
-        phone: true,
         total: true,
         orderStatus: true,
         createdAt: true,
@@ -36,7 +36,7 @@ async function AccountContent() {
 
   return (
     <div className="space-y-8">
-      {/* Profile & Quick Actions */}
+      {/* Profile Summary & Quick Actions */}
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card p-6">
         <div>
           <h2 className="font-serif text-2xl font-semibold text-espresso">
@@ -122,10 +122,10 @@ async function AccountContent() {
                       {formatBDT(order.total)}
                     </span>
                     <Link
-                      href={`/track-order?orderNo=${encodeURIComponent(order.orderNo)}&phone=${encodeURIComponent(order.phone)}`}
+                      href={`/account/orders/${encodeURIComponent(order.orderNo)}`}
                       className="rounded-md border border-border px-3 py-1.5 text-xs font-medium text-espresso transition hover:border-espresso"
                     >
-                      Track
+                      View Order
                     </Link>
                   </div>
                 </div>
@@ -134,6 +134,13 @@ async function AccountContent() {
           </div>
         )}
       </section>
+
+      {/* Profile & Password Settings */}
+      <AccountSettings
+        initialName={user.name}
+        initialPhone={user.phone ?? ""}
+        email={user.email}
+      />
     </div>
   );
 }
@@ -146,7 +153,7 @@ export default function AccountPage() {
           My Account
         </h1>
         <p className="mt-2 text-sm text-taupe">
-          Manage your wishlist and view your Cash on Delivery orders.
+          Manage your profile, wishlist, and Cash on Delivery orders.
         </p>
       </header>
 

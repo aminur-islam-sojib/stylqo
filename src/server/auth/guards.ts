@@ -2,6 +2,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { prisma } from "@/server/db/prisma";
 import { isSessionVersionValid } from "@/lib/auth-tokens";
+import { sanitizeNextPath } from "@/lib/safe-redirect";
 import { getSession } from "@/server/auth/session";
 import type { UserRole } from "@/generated/prisma/client";
 
@@ -47,10 +48,13 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
   };
 }
 
-/** For optional-account pages like /account or /wishlist */
-export async function requireUser(): Promise<AuthUser> {
+/** For account pages like /account */
+export async function requireUser(nextPath?: string): Promise<AuthUser> {
   const user = await getCurrentUser();
-  if (!user) redirect("/login");
+  if (!user) {
+    const safeNext = sanitizeNextPath(nextPath);
+    redirect(safeNext ? `/login?next=${encodeURIComponent(safeNext)}` : "/login");
+  }
   return user;
 }
 

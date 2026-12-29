@@ -37,12 +37,36 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Enter your password"),
 });
 
-export const registerSchema = z.object({
+export const registerSchema = z
+  .object({
+    name: z.string().trim().min(2, "Name is required").max(80),
+    email: z.string().trim().email("Enter a valid email address"),
+    phone: bdPhoneInputSchema,
+    password: newPasswordSchema,
+    confirmPassword: z.string().min(1, "Confirm your password"),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Passwords do not match",
+  });
+
+export const updateProfileSchema = z.object({
   name: z.string().trim().min(2, "Name is required").max(80),
-  email: z.string().trim().email("Enter a valid email address"),
   phone: bdPhoneInputSchema,
-  password: newPasswordSchema,
 });
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Enter your current password"),
+    newPassword: newPasswordSchema,
+    confirmPassword: z.string().min(1, "Confirm your new password"),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Passwords do not match",
+  });
 
 export type LoginInput = z.infer<typeof loginSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
+export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
