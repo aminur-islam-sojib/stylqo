@@ -64,7 +64,7 @@ async function OrderSuccessContent({ params }: OrderSuccessProps) {
   });
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8">
+    <div className="mx-auto max-w-7xl space-y-8">
       {/* =======================================================
           NEW SPLIT-EDITORIAL GREENISH SUCCESS HERO (hidden on print)
           ======================================================= */}
@@ -85,11 +85,11 @@ async function OrderSuccessContent({ params }: OrderSuccessProps) {
               Order Confirmed
             </div>
 
-            <h1 className="mt-4 font-serif text-4xl font-semibold leading-[1.08] tracking-tight text-espresso sm:text-5xl">
+            <h1 className="mt-5 font-serif text-4xl font-semibold leading-[1.08] tracking-tight text-espresso sm:text-5xl">
               Thank you, {order.customerName}!
             </h1>
 
-            <p className="mt-3 max-w-md text-sm leading-relaxed text-espresso/75">
+            <p className="mt-5 max-w-md text-sm leading-relaxed text-espresso/75">
               Order{" "}
               <span className="font-semibold text-emerald-900">
                 #{order.orderNo}
