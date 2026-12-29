@@ -8,6 +8,7 @@ import { loginSchema, registerSchema } from "@/lib/validators/auth.schema";
 import { getClientIpFromHeaders } from "@/lib/client-ip";
 import { normalizeBDPhone } from "@/lib/format";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { sanitizeNextPath } from "@/lib/safe-redirect";
 import { hashIp } from "@/server/services/order.service";
 import { clearSessionCookie, setSessionCookie } from "@/server/auth/session";
 
@@ -72,13 +73,7 @@ export async function loginAction(
     email: user.email,
   });
 
-  const rawNext = formData.get("next");
-  const safeNext =
-    typeof rawNext === "string" &&
-    rawNext.startsWith("/") &&
-    !rawNext.startsWith("//")
-      ? rawNext
-      : null;
+  const safeNext = sanitizeNextPath(formData.get("next"));
 
   if (safeNext) redirect(safeNext);
   redirect(user.role === "ADMIN" || user.role === "STAFF" ? "/admin" : "/");
