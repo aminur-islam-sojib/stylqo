@@ -1,13 +1,77 @@
+import { Suspense } from "react";
 import Link from "next/link";
-import { AlertTriangle, Search } from "lucide-react";
+import {
+  AlertTriangle,
+  Banknote,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  ShoppingBag,
+  Users,
+} from "lucide-react";
 import { prisma } from "@/server/db/prisma";
 import { formatBDT } from "@/lib/format";
-import { DEFAULT_PAGE_SIZE, ORDER_STATUS_LABELS } from "@/lib/constants";
-import { OrderStatusBadge } from "@/components/admin/order-status-badge";
-import type { OrderStatus, Prisma } from "@/generated/prisma/client";
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  OrdersFilterBar,
+  type StatusTab,
+} from "@/components/admin/order/orders-filter-bar";
+import { OrderRowActions } from "@/components/admin/order/order-row-actions";
 
-const ALL_STATUSES: OrderStatus[] = [
+const PAGE_SIZE = 20;
+
+const STATUS_CONFIG: Record<
+  string,
+  { label: string; badge: string; dot: string }
+> = {
+  PENDING_CONFIRMATION: {
+    label: "Pending Confirmation",
+    badge: "bg-amber-50 text-amber-800 border-amber-200/80",
+    dot: "bg-amber-500",
+  },
+  CONFIRMED: {
+    label: "Confirmed",
+    badge: "bg-sky-50 text-sky-800 border-sky-200/80",
+    dot: "bg-sky-500",
+  },
+  PACKED: {
+    label: "Packed",
+    badge: "bg-violet-50 text-violet-800 border-violet-200/80",
+    dot: "bg-violet-500",
+  },
+  DISPATCHED: {
+    label: "Dispatched",
+    badge: "bg-indigo-50 text-indigo-800 border-indigo-200/80",
+    dot: "bg-indigo-500",
+  },
+  DELIVERED: {
+    label: "Delivered",
+    badge: "bg-emerald-50 text-emerald-800 border-emerald-200/80",
+    dot: "bg-emerald-500",
+  },
+  CANCELLED: {
+    label: "Cancelled",
+    badge: "bg-rose-50 text-rose-700 border-rose-200/80",
+    dot: "bg-rose-500",
+  },
+  RETURNED: {
+    label: "Returned",
+    badge: "bg-stone-100 text-stone-700 border-stone-200",
+    dot: "bg-stone-500",
+  },
+};
+
+const TAB_ORDER = [
   "PENDING_CONFIRMATION",
   "CONFIRMED",
   "PACKED",
@@ -15,41 +79,65 @@ const ALL_STATUSES: OrderStatus[] = [
   "DELIVERED",
   "CANCELLED",
   "RETURNED",
-];
+] as const;
 
-function isValidStatus(value: string | undefined): value is OrderStatus {
-  return Boolean(value && ALL_STATUSES.includes(value as OrderStatus));
+interface OrdersPageProps {
+  searchParams: Promise<{
+    status?: string;
+    q?: string;
+    page?: string;
+  }>;
 }
 
-export default async function AdminOrdersPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ status?: string; q?: string; page?: string }>;
-}) {
+function buildPageHref(page: number, status: string, q: string) {
+  const params = new URLSearchParams();
+  if (status) params.set("status", status);
+  if (q) params.set("q", q);
+  if (page > 1) params.set("page", String(page));
+  const qs = params.toString();
+  return qs ? `/admin/orders?${qs}` : "/admin/orders";
+}
+
+async function OrdersContent({ searchParams }: OrdersPageProps) {
   const sp = await searchParams;
-  const activeStatus = isValidStatus(sp.status) ? sp.status : undefined;
+  const activeStatus =
+    sp.status && TAB_ORDER.includes(sp.status.toUpperCase() as never)
+      ? sp.status.toUpperCase()
+      : "";
   const query = sp.q?.trim() ?? "";
-  const page = Math.max(1, Number(sp.page) || 1);
-  const skip = (page - 1) * DEFAULT_PAGE_SIZE;
+  const currentPage = Math.max(1, Number.parseInt(sp.page ?? "1", 10) || 1);
 
-  const where: Prisma.OrderWhereInput = {};
-  if (activeStatus) {
-    where.orderStatus = activeStatus;
-  }
-  if (query) {
-    where.OR = [
-      { orderNo: { contains: query, mode: "insensitive" } },
-      { phone: { contains: query } },
-      { customerName: { contains: query, mode: "insensitive" } },
-    ];
-  }
+  const where = {
+    ...(activeStatus ? { orderStatus: activeStatus as never } : {}),
+    ...(query
+      ? {
+          OR: [
+            { orderNo: { contains: query, mode: "insensitive" as const } },
+            { customerName: { contains: query, mode: "insensitive" as const } },
+            { phone: { contains: query, mode: "insensitive" as const } },
+          ],
+        }
+      : {}),
+  };
 
-  const [orders, total, statusGroups] = await Promise.all([
+  const [
+    statusCountsRaw,
+    filteredTotal,
+    orders,
+    revenueAgg,
+    uniquePhonesRaw,
+    riskPhonesRaw,
+  ] = await Promise.all([
+    prisma.order.groupBy({
+      by: ["orderStatus"],
+      _count: { _all: true },
+    }),
+    prisma.order.count({ where }),
     prisma.order.findMany({
       where,
       orderBy: { createdAt: "desc" },
-      skip,
-      take: DEFAULT_PAGE_SIZE,
+      skip: (currentPage - 1) * PAGE_SIZE,
+      take: PAGE_SIZE,
       select: {
         id: true,
         orderNo: true,
@@ -58,247 +146,359 @@ export default async function AdminOrdersPage({
         shippingName: true,
         total: true,
         orderStatus: true,
-        paymentStatus: true,
         createdAt: true,
-        items: { select: { qty: true } },
+        _count: { select: { items: true } },
       },
     }),
-    prisma.order.count({ where }),
+    prisma.order.aggregate({
+      where: { orderStatus: { not: "CANCELLED" } },
+      _sum: { total: true },
+    }),
     prisma.order.groupBy({
-      by: ["orderStatus"],
+      by: ["phone"],
+    }),
+    prisma.order.groupBy({
+      by: ["phone"],
+      where: { orderStatus: { in: ["CANCELLED", "RETURNED"] } },
       _count: { _all: true },
     }),
   ]);
 
-  // One batched query to flag phones with prior CANCELLED / RETURNED orders
-  const uniquePhones = Array.from(new Set(orders.map((o) => o.phone)));
-  const riskGroups =
-    uniquePhones.length > 0
-      ? await prisma.order.groupBy({
-          by: ["phone"],
-          where: {
-            phone: { in: uniquePhones },
-            orderStatus: { in: ["CANCELLED", "RETURNED"] },
-          },
-          _count: { _all: true },
-        })
-      : [];
-
-  const riskMap = new Map<string, number>();
-  for (const row of riskGroups) {
-    riskMap.set(row.phone, row._count._all);
+  const countMap = new Map<string, number>();
+  let totalAllOrders = 0;
+  for (const row of statusCountsRaw) {
+    countMap.set(row.orderStatus, row._count._all);
+    totalAllOrders += row._count._all;
   }
 
-  const statusCountMap = new Map<OrderStatus, number>();
-  let grandTotalCount = 0;
-  for (const row of statusGroups) {
-    statusCountMap.set(row.orderStatus, row._count._all);
-    grandTotalCount += row._count._all;
-  }
+  const pendingCount = countMap.get("PENDING_CONFIRMATION") ?? 0;
+  const totalRevenue = revenueAgg._sum.total ?? 0;
+  const uniqueCustomers = uniquePhonesRaw.length;
+  const riskPhones = new Set(
+    riskPhonesRaw.filter((r) => r._count._all >= 1).map((r) => r.phone),
+  );
 
-  const totalPages = Math.max(1, Math.ceil(total / DEFAULT_PAGE_SIZE));
+  const tabs: StatusTab[] = [
+    { key: "", label: "All", count: totalAllOrders },
+    ...TAB_ORDER.map((status) => ({
+      key: status,
+      label: STATUS_CONFIG[status].label,
+      count: countMap.get(status) ?? 0,
+    })),
+  ];
 
-  function buildHref(opts: {
-    status?: OrderStatus;
-    q?: string;
-    page?: number;
-  }) {
-    const qs = new URLSearchParams();
-    if (opts.status) qs.set("status", opts.status);
-    if (opts.q) qs.set("q", opts.q);
-    if (opts.page && opts.page > 1) qs.set("page", String(opts.page));
-    const str = qs.toString();
-    return str ? `/admin/orders?${str}` : "/admin/orders";
-  }
+  const totalPages = Math.max(1, Math.ceil(filteredTotal / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIdx = filteredTotal === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
+  const endIdx = Math.min(safePage * PAGE_SIZE, filteredTotal);
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-sans text-3xl font-semibold text-espresso">
-            Orders
-          </h1>
-          <p className="text-sm text-taupe">
-            Manage your Cash on Delivery confirmation and dispatch queue.
-          </p>
-        </div>
+      {/* Header */}
+      <header>
+        <h1 className="font-sans text-2xl font-semibold tracking-tight text-espresso sm:text-3xl">
+          Orders
+        </h1>
+        <p className="mt-1.5 text-sm text-taupe">
+          Manage your Cash on Delivery orders and track their status.
+        </p>
+      </header>
 
-        <form
-          action="/admin/orders"
-          method="GET"
-          className="relative flex gap-2"
-        >
-          {activeStatus ? (
-            <input type="hidden" name="status" value={activeStatus} />
-          ) : null}
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-taupe" />
-            <input
-              name="q"
-              defaultValue={query}
-              placeholder="Order #, phone, or name..."
-              className="h-9 w-64 rounded-md border border-border bg-card pl-9 pr-3 text-sm text-espresso outline-none focus:border-espresso"
-            />
-          </div>
-          <button
-            type="submit"
-            className="h-9 rounded-md bg-espresso px-3.5 text-xs font-medium text-ivory transition hover:bg-espresso-soft"
-          >
-            Search
-          </button>
-        </form>
-      </div>
+      {/* 4 Real KPI Cards */}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Card className="rounded-2xl border-border bg-white shadow-none">
+          <CardContent className="flex items-center gap-3.5 p-5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F5F2EE] text-espresso">
+              <ShoppingBag className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="font-serif text-2xl font-semibold tabular-nums text-espresso">
+                {totalAllOrders.toLocaleString()}
+              </p>
+              <p className="text-xs text-taupe">Total Orders</p>
+            </div>
+          </CardContent>
+        </Card>
 
-      {/* Status Filter Tabs */}
-      <div className="flex flex-wrap gap-2">
-        <Link
-          href={buildHref({ q: query || undefined })}
-          className={cn(
-            "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition",
-            !activeStatus
-              ? "border-espresso bg-espresso text-ivory"
-              : "border-border bg-card text-espresso hover:border-espresso/50",
-          )}
-        >
-          All
-          <span className="opacity-75">({grandTotalCount})</span>
+        <Card className="rounded-2xl border-border bg-white shadow-none">
+          <CardContent className="flex items-center gap-3.5 p-5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F5F2EE] text-espresso">
+              <Banknote className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <p className="truncate font-serif text-2xl font-semibold tabular-nums text-espresso">
+                {formatBDT(totalRevenue)}
+              </p>
+              <p className="text-xs text-taupe">Total Revenue</p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-2xl border-border bg-white shadow-none">
+          <CardContent className="flex items-center gap-3.5 p-5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F5F2EE] text-espresso">
+              <Users className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="font-serif text-2xl font-semibold tabular-nums text-espresso">
+                {uniqueCustomers.toLocaleString()}
+              </p>
+              <p className="text-xs text-taupe">Unique Customers</p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Link href="/admin/orders?status=PENDING" className="block">
+          <Card className="rounded-2xl border-border bg-white shadow-none transition hover:border-espresso/40">
+            <CardContent className="flex items-center gap-3.5 p-5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amber-50 text-amber-700">
+                <Clock className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="font-serif text-2xl font-semibold tabular-nums text-espresso">
+                  {pendingCount.toLocaleString()}
+                </p>
+                <p className="text-xs text-taupe">Pending Orders</p>
+              </div>
+            </CardContent>
+          </Card>
         </Link>
-
-        {ALL_STATUSES.map((status) => {
-          const count = statusCountMap.get(status) ?? 0;
-          const active = activeStatus === status;
-          return (
-            <Link
-              key={status}
-              href={buildHref({ status, q: query || undefined })}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition",
-                active
-                  ? "border-espresso bg-espresso text-ivory"
-                  : "border-border bg-card text-espresso hover:border-espresso/50",
-              )}
-            >
-              {ORDER_STATUS_LABELS[status]}
-              <span className="opacity-75">({count})</span>
-            </Link>
-          );
-        })}
       </div>
+
+      {/* Filter Tabs & Search */}
+      <OrdersFilterBar
+        tabs={tabs}
+        activeStatus={activeStatus}
+        initialQuery={query}
+      />
 
       {/* Orders Table */}
-      <div className="overflow-x-auto rounded-xl border border-border bg-card">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-border bg-secondary/40 text-xs uppercase tracking-wider text-taupe">
-            <tr>
-              <th className="px-4 py-3 font-medium">Order</th>
-              <th className="px-4 py-3 font-medium">Customer</th>
-              <th className="px-4 py-3 font-medium">Zone</th>
-              <th className="px-4 py-3 text-center font-medium">Items</th>
-              <th className="px-4 py-3 text-right font-medium">Total</th>
-              <th className="px-4 py-3 font-medium">Status</th>
-              <th className="px-4 py-3 text-right font-medium">Date</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {orders.length === 0 ? (
-              <tr>
-                <td
-                  colSpan={7}
-                  className="px-4 py-12 text-center text-sm text-taupe"
-                >
-                  No orders found matching your filter.
-                </td>
-              </tr>
-            ) : (
-              orders.map((order) => {
-                const itemCount = order.items.reduce((s, i) => s + i.qty, 0);
-                const riskCount = riskMap.get(order.phone) ?? 0;
+      <div className="overflow-hidden rounded-2xl border border-border bg-white">
+        <div className="overflow-x-auto">
+          <Table className="min-w-[820px]">
+            <TableHeader>
+              <TableRow className="bg-[#FAF9F7] hover:bg-[#FAF9F7]">
+                <TableHead className="pl-5 text-[11px] font-semibold uppercase tracking-wider text-taupe">
+                  Order
+                </TableHead>
+                <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-taupe">
+                  Customer
+                </TableHead>
+                <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-taupe">
+                  Zone
+                </TableHead>
+                <TableHead className="text-center text-[11px] font-semibold uppercase tracking-wider text-taupe">
+                  Items
+                </TableHead>
+                <TableHead className="text-right text-[11px] font-semibold uppercase tracking-wider text-taupe">
+                  Total
+                </TableHead>
+                <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-taupe">
+                  Status
+                </TableHead>
+                <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-taupe">
+                  Date
+                </TableHead>
+                <TableHead className="pr-5 text-right text-[11px] font-semibold uppercase tracking-wider text-taupe">
+                  Actions
+                </TableHead>
+              </TableRow>
+            </TableHeader>
 
-                return (
-                  <tr
-                    key={order.id}
-                    className="transition hover:bg-secondary/25"
+            <TableBody>
+              {orders.length === 0 ? (
+                <TableRow>
+                  <TableCell
+                    colSpan={8}
+                    className="py-16 text-center text-sm text-taupe"
                   >
-                    <td className="px-4 py-3.5 font-medium text-espresso">
-                      <Link
-                        href={`/admin/orders/${order.id}`}
-                        className="hover:underline"
-                      >
-                        {order.orderNo}
-                      </Link>
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <p className="font-medium text-espresso">
-                        {order.customerName}
-                      </p>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-taupe">
-                        <span>{order.phone}</span>
-                        {riskCount > 0 ? (
-                          <span className="inline-flex items-center gap-1 rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-medium text-rose-800">
-                            <AlertTriangle className="h-3 w-3" />
-                            {riskCount} prior cancel/return
+                    No orders found matching your filter.
+                  </TableCell>
+                </TableRow>
+              ) : (
+                orders.map((order) => {
+                  const statusMeta =
+                    STATUS_CONFIG[order.orderStatus] ??
+                    STATUS_CONFIG.PENDING_CONFIRMATION;
+                  const hasRisk = riskPhones.has(order.phone);
+
+                  return (
+                    <TableRow
+                      key={order.id}
+                      className="transition-colors hover:bg-[#FAF9F7]/70"
+                    >
+                      <TableCell className="pl-5 font-semibold tabular-nums text-espresso">
+                        <Link
+                          href={`/admin/orders/${order.id}`}
+                          className="hover:underline"
+                        >
+                          {order.orderNo}
+                        </Link>
+                      </TableCell>
+
+                      <TableCell>
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-medium text-espresso">
+                            {order.customerName}
                           </span>
-                        ) : null}
-                      </div>
-                    </td>
-                    <td className="px-4 py-3.5 text-xs text-taupe">
-                      {order.shippingName}
-                    </td>
-                    <td className="px-4 py-3.5 text-center tabular-nums text-espresso">
-                      {itemCount}
-                    </td>
-                    <td className="px-4 py-3.5 text-right font-medium tabular-nums text-espresso">
-                      {formatBDT(order.total)}
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <OrderStatusBadge status={order.orderStatus} />
-                    </td>
-                    <td className="px-4 py-3.5 text-right text-xs text-taupe">
-                      {order.createdAt.toLocaleDateString("en-BD", {
-                        month: "short",
-                        day: "numeric",
-                      })}
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
+                          {hasRisk && (
+                            <span
+                              title="Prior cancelled or returned order with this phone"
+                              className="inline-flex items-center text-rose-500"
+                            >
+                              <AlertTriangle className="h-3.5 w-3.5" />
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs tabular-nums text-taupe">
+                          {order.phone}
+                        </p>
+                      </TableCell>
+
+                      <TableCell className="text-sm text-taupe">
+                        {order.shippingName}
+                      </TableCell>
+
+                      <TableCell className="text-center tabular-nums text-espresso">
+                        {order._count.items}
+                      </TableCell>
+
+                      <TableCell className="text-right font-semibold tabular-nums text-espresso">
+                        {formatBDT(order.total)}
+                      </TableCell>
+
+                      <TableCell>
+                        <Badge
+                          variant="outline"
+                          className={cn(
+                            "gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap",
+                            statusMeta.badge,
+                          )}
+                        >
+                          <span
+                            className={cn(
+                              "h-1.5 w-1.5 rounded-full",
+                              statusMeta.dot,
+                            )}
+                          />
+                          {statusMeta.label}
+                        </Badge>
+                      </TableCell>
+
+                      <TableCell className="whitespace-nowrap text-xs text-taupe">
+                        {order.createdAt.toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        })}
+                      </TableCell>
+
+                      <TableCell className="pr-5">
+                        <OrderRowActions
+                          orderId={order.id}
+                          orderNo={order.orderNo}
+                          phone={order.phone}
+                          currentStatus={order.orderStatus}
+                        />
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
+              )}
+            </TableBody>
+          </Table>
+        </div>
       </div>
 
-      {/* Pagination */}
-      {totalPages > 1 ? (
-        <div className="flex items-center justify-center gap-2">
-          {page > 1 ? (
+      {/* Pagination Footer */}
+      {filteredTotal > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-taupe">
+          <p>
+            Showing{" "}
+            <span className="font-medium text-espresso">
+              {startIdx}–{endIdx}
+            </span>{" "}
+            of{" "}
+            <span className="font-medium text-espresso">{filteredTotal}</span>{" "}
+            orders
+          </p>
+
+          <div className="flex items-center gap-1.5">
             <Link
-              href={buildHref({
-                status: activeStatus,
-                q: query || undefined,
-                page: page - 1,
-              })}
-              className="rounded-md border border-border bg-card px-3 py-1.5 text-sm text-espresso hover:border-espresso"
+              href={buildPageHref(
+                Math.max(1, safePage - 1),
+                activeStatus,
+                query,
+              )}
+              aria-disabled={safePage <= 1}
+              className={cn(
+                "inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-white text-espresso transition hover:bg-surface",
+                safePage <= 1 && "pointer-events-none opacity-40",
+              )}
             >
-              Previous
+              <ChevronLeft className="h-4 w-4" />
             </Link>
-          ) : null}
-          <span className="px-3 text-sm text-taupe">
-            Page {page} of {totalPages}
-          </span>
-          {page < totalPages ? (
+
+            {Array.from({ length: totalPages }, (_, i) => i + 1)
+              .slice(
+                Math.max(0, safePage - 3),
+                Math.min(totalPages, safePage + 2),
+              )
+              .map((page) => (
+                <Link
+                  key={page}
+                  href={buildPageHref(page, activeStatus, query)}
+                  className={cn(
+                    "inline-flex h-8 min-w-8 items-center justify-center rounded-lg border px-2 text-xs font-medium tabular-nums transition",
+                    page === safePage
+                      ? "border-[#19120D] bg-[#19120D] text-white"
+                      : "border-border bg-white text-espresso hover:bg-surface",
+                  )}
+                >
+                  {page}
+                </Link>
+              ))}
+
             <Link
-              href={buildHref({
-                status: activeStatus,
-                q: query || undefined,
-                page: page + 1,
-              })}
-              className="rounded-md border border-border bg-card px-3 py-1.5 text-sm text-espresso hover:border-espresso"
+              href={buildPageHref(
+                Math.min(totalPages, safePage + 1),
+                activeStatus,
+                query,
+              )}
+              aria-disabled={safePage >= totalPages}
+              className={cn(
+                "inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-white text-espresso transition hover:bg-surface",
+                safePage >= totalPages && "pointer-events-none opacity-40",
+              )}
             >
-              Next
+              <ChevronRight className="h-4 w-4" />
             </Link>
-          ) : null}
+          </div>
         </div>
-      ) : null}
+      )}
     </div>
+  );
+}
+
+export default function AdminOrdersPage(props: OrdersPageProps) {
+  return (
+    <Suspense
+      fallback={
+        <div className="space-y-6">
+          <div className="h-16 w-64 animate-pulse rounded-2xl bg-surface" />
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {[1, 2, 3, 4].map((i) => (
+              <div
+                key={i}
+                className="h-24 animate-pulse rounded-2xl bg-surface"
+              />
+            ))}
+          </div>
+          <div className="h-96 animate-pulse rounded-2xl bg-surface" />
+        </div>
+      }
+    >
+      <OrdersContent {...props} />
+    </Suspense>
   );
 }

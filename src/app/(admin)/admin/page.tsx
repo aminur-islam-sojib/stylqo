@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { io } from "next/cache";
 import {
   ArrowRight,
   Banknote,
@@ -66,6 +67,7 @@ async function DashboardContent({
   const range: RangeKey = rawRange && rawRange in RANGE_DAYS ? rawRange : "30d";
   const days = RANGE_DAYS[range];
 
+  await io();
   const now = new Date();
   const start = new Date(now);
   start.setDate(now.getDate() - (days - 1));
@@ -209,7 +211,7 @@ async function DashboardContent({
       {/* Greeting Row */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-sans text-4xl font-semibold tracking-tight text-espresso sm:text-5xl">
+          <h1 className="font-sans text-2xl font-semibold tracking-tight text-espresso sm:text-3xl">
             {getGreeting()}!
           </h1>
           <p className="mt-1.5 text-sm text-taupe">
@@ -375,7 +377,7 @@ async function DashboardContent({
                       >
                         {formatStatusLabel(order.orderStatus)}
                       </span>
-                      <span className="min-w-[64px] text-right text-sm font-semibold tabular-nums text-espresso">
+                      <span className="min-w-16 text-right text-sm font-semibold tabular-nums text-espresso">
                         {formatBDT(order.total)}
                       </span>
                     </div>
@@ -414,7 +416,7 @@ async function DashboardContent({
                   key={item.productName}
                   className="overflow-hidden rounded-xl border border-border bg-white"
                 >
-                  <div className="flex aspect-square items-center justify-center bg-[#F5F5F5] p-4 text-center">
+                  <div className="flex aspect-square items-center justify-center bg-surface p-4 text-center">
                     <ShoppingBag className="h-8 w-8 text-taupe/40" />
                   </div>
                   <div className="p-3 text-center">
