@@ -275,7 +275,7 @@ async function OrdersContent({ searchParams }: OrdersPageProps) {
       {/* Orders Table */}
       <div className="overflow-hidden rounded-2xl border border-border bg-white">
         <div className="overflow-x-auto">
-          <Table className="min-w-[820px]">
+          <Table className="min-w-205">
             <TableHeader>
               <TableRow className="bg-[#FAF9F7] hover:bg-[#FAF9F7]">
                 <TableHead className="pl-5 text-[11px] font-semibold uppercase tracking-wider text-taupe">
