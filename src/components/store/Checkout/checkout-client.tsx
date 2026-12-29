@@ -15,6 +15,10 @@ import {
 import { useCartStore } from "@/store/cart.store";
 import { cn } from "@/lib/utils";
 import { getMediaUrl } from "@/lib/format";
+import {
+  calculateQualifiesFreeShipping,
+  resolveExpectedZoneKeyword,
+} from "@/lib/shipping-zone";
 
 export interface ShippingZoneOption {
   id: string;
@@ -45,14 +49,6 @@ interface AppliedCoupon {
   code: string;
   discount: number;
 }
-
-const SUBURBAN_DISTRICTS = new Set([
-  "gazipur",
-  "narayanganj",
-  "manikganj",
-  "munshiganj",
-  "narsingdi",
-]);
 
 function formatBDT(amount: number): string {
   return `৳${Math.round(amount).toLocaleString("en-BD")}`;
@@ -134,18 +130,13 @@ export function CheckoutClient({
     const manualZone = shippingZones.find((zone) => zone.id === manualZoneId);
     if (manualZone) return manualZone;
 
-    const normalizedDistrict = district.trim().toLowerCase();
     const matchedArea = areas.find(
       (candidate) => candidate.name.toLowerCase() === area.trim().toLowerCase(),
     );
-    const targetName =
-      normalizedDistrict === "dhaka"
-        ? matchedArea?.type === "upazila"
-          ? "sub"
-          : "inside"
-        : SUBURBAN_DISTRICTS.has(normalizedDistrict)
-          ? "sub"
-          : "outside";
+    const targetName = resolveExpectedZoneKeyword({
+      district,
+      areaType: matchedArea?.type ?? null,
+    });
 
     return (
       shippingZones.find((zone) =>
@@ -154,10 +145,14 @@ export function CheckoutClient({
     );
   }, [area, areas, district, manualZoneId, shippingZones]);
 
-  const isFreeShipping = freeShippingMin > 0 && subtotal >= freeShippingMin;
+  const discount = Math.min(appliedCoupon?.discount ?? 0, subtotal);
+  const isFreeShipping = calculateQualifiesFreeShipping({
+    subtotal,
+    discountTotal: discount,
+    freeShippingMin,
+  });
 
   const shippingCharge = isFreeShipping ? 0 : (selectedZone?.fee ?? 0);
-  const discount = Math.min(appliedCoupon?.discount ?? 0, subtotal);
   const total = Math.max(0, subtotal - discount + shippingCharge);
 
   // Fetch upazilas/thanas when district changes

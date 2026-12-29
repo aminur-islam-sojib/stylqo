@@ -56,3 +56,55 @@ export function mergeAndValidateCartItems(
 
   return { ok: true, qtyByVariant };
 }
+
+export interface OrderTransitionPlanInput {
+  fromStatus: string;
+  toStatus: string;
+  allowedTransitions: readonly string[];
+  stockRestored: boolean;
+  restoreStockRequested: boolean;
+  hasCoupon: boolean;
+}
+
+export type OrderTransitionPlan =
+  | {
+      ok: true;
+      shouldRestoreStock: boolean;
+      shouldReleaseCoupon: boolean;
+      markPaid: boolean;
+    }
+  | { ok: false; error: string };
+
+/**
+ * Computes side effects for an order status transition:
+ * - Stock is restored only on CANCELLED/RETURNED when requested and not yet restored.
+ * - Coupon usage is released only on CANCELLED (never on RETURNED).
+ */
+export function planOrderTransition(
+  input: OrderTransitionPlanInput,
+): OrderTransitionPlan {
+  if (!input.allowedTransitions.includes(input.toStatus)) {
+    return {
+      ok: false,
+      error: `Cannot move order from ${input.fromStatus} to ${input.toStatus}`,
+    };
+  }
+
+  const shouldRestoreStock =
+    input.restoreStockRequested &&
+    (input.toStatus === "CANCELLED" || input.toStatus === "RETURNED") &&
+    !input.stockRestored;
+
+  const shouldReleaseCoupon =
+    input.toStatus === "CANCELLED" && input.hasCoupon;
+
+  const markPaid = input.toStatus === "DELIVERED";
+
+  return {
+    ok: true,
+    shouldRestoreStock,
+    shouldReleaseCoupon,
+    markPaid,
+  };
+}
+

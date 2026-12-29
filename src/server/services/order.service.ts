@@ -2,8 +2,16 @@ import "server-only";
 import crypto from "crypto";
 import { prisma } from "@/server/db/prisma";
 import { ALLOWED_ORDER_TRANSITIONS } from "@/lib/constants";
+import { getAreasByDistrict } from "@/lib/bd-geo";
 import { normalizeBDPhone } from "@/lib/format";
-import { mergeAndValidateCartItems } from "@/lib/order-rules";
+import {
+  mergeAndValidateCartItems,
+  planOrderTransition,
+} from "@/lib/order-rules";
+import {
+  calculateQualifiesFreeShipping,
+  matchesExpectedShippingZone,
+} from "@/lib/shipping-zone";
 import type { CheckoutInput } from "@/lib/validators/checkout.schema";
 import type { OrderStatus } from "@/generated/prisma/client";
 
@@ -120,6 +128,25 @@ export async function createCodOrder(
       throw new OrderError("Selected delivery zone is unavailable", 400);
     }
 
+    // 2b. Validate district/area against selected shipping zone on the server
+    const districtAreas = getAreasByDistrict(input.district);
+    const normalizedArea = input.area?.trim().toLowerCase() ?? "";
+    const matchedArea = normalizedArea
+      ? districtAreas.find((a) => a.name.toLowerCase() === normalizedArea)
+      : undefined;
+    if (
+      !matchesExpectedShippingZone({
+        zoneName: zone.name,
+        district: input.district,
+        areaType: matchedArea?.type ?? null,
+      })
+    ) {
+      throw new OrderError(
+        "Selected delivery zone does not match your delivery district or area",
+        400,
+      );
+    }
+
     // 3. Re-fetch variants + product details directly from DB
     const variants = await tx.productVariant.findMany({
       where: { id: { in: variantIds } },
@@ -196,6 +223,10 @@ export async function createCodOrder(
 
     if (input.couponCode?.trim()) {
       const code = input.couponCode.trim().toUpperCase();
+
+      // Lock coupon row so concurrent orders with the same phone cannot bypass per-customer limits
+      await tx.$queryRaw`SELECT id FROM "Coupon" WHERE code = ${code} FOR UPDATE`;
+
       const coupon = await tx.coupon.findUnique({ where: { code } });
       const now = new Date();
 
@@ -212,6 +243,21 @@ export async function createCodOrder(
         throw new OrderError(
           `Minimum order amount for ${code} is ৳${coupon.minOrderAmount.toLocaleString("en-BD")}`,
           400,
+        );
+      }
+
+      // 1 use per normalized phone number, ignoring CANCELLED orders
+      const priorUses = await tx.order.count({
+        where: {
+          couponId: coupon.id,
+          phone: normalizedPhone,
+          orderStatus: { not: "CANCELLED" },
+        },
+      });
+      if (priorUses >= 1) {
+        throw new OrderError(
+          "This coupon has already been used with this phone number",
+          409,
         );
       }
 
@@ -239,12 +285,13 @@ export async function createCodOrder(
       couponCode = coupon.code;
     }
 
-    // 6. Delivery fee (respect optional free-shipping threshold)
+    // 6. Delivery fee (respect optional free-shipping threshold after discount)
+    const qualifiesFreeShipping = calculateQualifiesFreeShipping({
+      subtotal,
+      discountTotal,
+      freeShippingMin: settings?.freeShippingMin,
+    });
     const afterDiscount = subtotal - discountTotal;
-    const qualifiesFreeShipping =
-      settings?.freeShippingMin !== null &&
-      settings?.freeShippingMin !== undefined &&
-      afterDiscount >= settings.freeShippingMin;
     const deliveryFee = qualifiesFreeShipping ? 0 : zone.fee;
     const total = afterDiscount + deliveryFee;
 
@@ -347,19 +394,41 @@ export async function transitionOrderStatus(params: {
     }
 
     const allowed = ALLOWED_ORDER_TRANSITIONS[order.orderStatus] ?? [];
-    if (!allowed.includes(params.toStatus)) {
+    const plan = planOrderTransition({
+      fromStatus: order.orderStatus,
+      toStatus: params.toStatus,
+      allowedTransitions: allowed,
+      stockRestored: order.stockRestored,
+      restoreStockRequested: Boolean(params.restoreStock),
+      hasCoupon: Boolean(order.couponId),
+    });
+
+    if (!plan.ok) {
+      throw new OrderError(plan.error, 400);
+    }
+
+    // Conditional atomic claim prevents double stock restore & concurrent transitions
+    const claimed = await tx.order.updateMany({
+      where: {
+        id: order.id,
+        orderStatus: order.orderStatus,
+        ...(plan.shouldRestoreStock ? { stockRestored: false } : {}),
+      },
+      data: {
+        orderStatus: params.toStatus,
+        ...(plan.markPaid ? { paymentStatus: "PAID" } : {}),
+        ...(plan.shouldRestoreStock ? { stockRestored: true } : {}),
+      },
+    });
+
+    if (claimed.count === 0) {
       throw new OrderError(
-        `Cannot move order from ${order.orderStatus} to ${params.toStatus}`,
-        400,
+        "Order status was updated by another request. Please refresh and try again.",
+        409,
       );
     }
 
-    const shouldRestoreStock =
-      Boolean(params.restoreStock) &&
-      (params.toStatus === "CANCELLED" || params.toStatus === "RETURNED") &&
-      !order.stockRestored;
-
-    if (shouldRestoreStock) {
+    if (plan.shouldRestoreStock) {
       for (const item of order.items) {
         if (!item.variantId) continue;
         await tx.productVariant.updateMany({
@@ -369,21 +438,26 @@ export async function transitionOrderStatus(params: {
       }
     }
 
-    const updatedOrder = await tx.order.update({
-      where: { id: order.id },
+    // Release coupon usage only on CANCELLED (never on RETURNED)
+    if (plan.shouldReleaseCoupon && order.couponId) {
+      await tx.coupon.updateMany({
+        where: { id: order.couponId, usedCount: { gt: 0 } },
+        data: { usedCount: { decrement: 1 } },
+      });
+    }
+
+    await tx.orderStatusHistory.create({
       data: {
-        orderStatus: params.toStatus,
-        ...(params.toStatus === "DELIVERED" ? { paymentStatus: "PAID" } : {}),
-        ...(shouldRestoreStock ? { stockRestored: true } : {}),
-        statusHistory: {
-          create: {
-            fromStatus: order.orderStatus,
-            toStatus: params.toStatus,
-            note: params.note?.trim() || null,
-            changedById: params.changedById,
-          },
-        },
+        orderId: order.id,
+        fromStatus: order.orderStatus,
+        toStatus: params.toStatus,
+        note: params.note?.trim() || null,
+        changedById: params.changedById,
       },
+    });
+
+    const updatedOrder = await tx.order.findUniqueOrThrow({
+      where: { id: order.id },
     });
 
     return updatedOrder;
