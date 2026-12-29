@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Plus, Search, Shirt } from "lucide-react";
 import { prisma } from "@/server/db/prisma";
+import { requireStaff } from "@/server/auth/guards";
 import { formatBDT, getMediaUrl } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Prisma, ProductStatus } from "@/generated/prisma/client";
@@ -17,6 +18,8 @@ export default async function AdminProductsPage({
 }: {
   searchParams: Promise<{ q?: string; status?: string }>;
 }) {
+  await requireStaff();
+
   const sp = await searchParams;
   const query = sp.q?.trim() ?? "";
   const statusFilter =

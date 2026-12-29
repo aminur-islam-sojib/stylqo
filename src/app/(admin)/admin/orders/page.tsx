@@ -10,6 +10,7 @@ import {
   Users,
 } from "lucide-react";
 import { prisma } from "@/server/db/prisma";
+import { requireStaff } from "@/server/auth/guards";
 import { formatBDT } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -99,6 +100,8 @@ function buildPageHref(page: number, status: string, q: string) {
 }
 
 async function OrdersContent({ searchParams }: OrdersPageProps) {
+  await requireStaff();
+
   const sp = await searchParams;
   const activeStatus =
     sp.status && TAB_ORDER.includes(sp.status.toUpperCase() as never)

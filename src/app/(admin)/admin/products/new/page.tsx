@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { prisma } from "@/server/db/prisma";
+import { requireStaff } from "@/server/auth/guards";
 import { ProductForm } from "@/components/admin/Product/product-form";
 
 export default async function NewProductPage() {
+  await requireStaff();
+
   const [categories, collections] = await Promise.all([
     prisma.category.findMany({
       orderBy: { name: "asc" },

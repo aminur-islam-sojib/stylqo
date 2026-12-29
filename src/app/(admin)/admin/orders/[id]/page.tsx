@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AlertTriangle, ArrowLeft, MessageCircle, Phone } from "lucide-react";
 import { prisma } from "@/server/db/prisma";
+import { requireStaff } from "@/server/auth/guards";
 import { formatBDT } from "@/lib/format";
 import { ORDER_STATUS_LABELS } from "@/lib/constants";
 import { OrderStatusBadge } from "@/components/admin/order-status-badge";
@@ -13,6 +14,8 @@ export default async function AdminOrderDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireStaff();
+
   const { id } = await params;
 
   const order = await prisma.order.findUnique({

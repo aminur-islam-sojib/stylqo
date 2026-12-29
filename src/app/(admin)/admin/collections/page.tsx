@@ -1,7 +1,10 @@
 import { CollectionsManager } from "@/components/admin/Collections/collections-manager";
+import { requireStaff } from "@/server/auth/guards";
 import { prisma } from "@/server/db/prisma";
 
 export default async function AdminCollectionsPage() {
+  await requireStaff();
+
   const collections = await prisma.collection.findMany({
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
     include: { _count: { select: { products: true } } },

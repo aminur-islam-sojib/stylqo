@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/server/db/prisma";
-import { getCurrentUser, verifyStaffApi } from "@/server/auth/guards";
+import { verifyAdminApi } from "@/server/auth/guards";
 
 const shippingZoneSchema = z.object({
   id: z.string().optional(),
@@ -41,8 +41,8 @@ const storeSettingsSchema = z.object({
 export async function saveShippingZoneAction(
   raw: z.infer<typeof shippingZoneSchema>,
 ) {
-  const staff = await verifyStaffApi();
-  if (!staff) return { ok: false, error: "Unauthorized" };
+  const admin = await verifyAdminApi();
+  if (!admin) return { ok: false, error: "Admin access required" };
 
   const parsed = shippingZoneSchema.safeParse(raw);
   if (!parsed.success) {
@@ -78,8 +78,8 @@ export async function saveShippingZoneAction(
 }
 
 export async function createCouponAction(raw: z.infer<typeof couponSchema>) {
-  const staff = await verifyStaffApi();
-  if (!staff) return { ok: false, error: "Unauthorized" };
+  const admin = await verifyAdminApi();
+  if (!admin) return { ok: false, error: "Admin access required" };
 
   const parsed = couponSchema.safeParse(raw);
   if (!parsed.success) {
@@ -115,8 +115,8 @@ export async function createCouponAction(raw: z.infer<typeof couponSchema>) {
 }
 
 export async function toggleCouponAction(id: string, isActive: boolean) {
-  const staff = await verifyStaffApi();
-  if (!staff) return { ok: false, error: "Unauthorized" };
+  const admin = await verifyAdminApi();
+  if (!admin) return { ok: false, error: "Admin access required" };
 
   await prisma.coupon.update({ where: { id }, data: { isActive } });
   revalidatePath("/admin/coupons");
@@ -126,8 +126,8 @@ export async function toggleCouponAction(id: string, isActive: boolean) {
 export async function saveStoreSettingsAction(
   raw: z.infer<typeof storeSettingsSchema>,
 ) {
-  const user = await getCurrentUser();
-  if (!user || user.role !== "ADMIN") {
+  const admin = await verifyAdminApi();
+  if (!admin) {
     return { ok: false, error: "Admin access required" };
   }
 

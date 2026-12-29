@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { prisma } from "@/server/db/prisma";
+import { requireStaff } from "@/server/auth/guards";
 import { ProductForm } from "@/components/admin/Product/product-form";
 
 export default async function EditProductPage({
@@ -9,6 +10,8 @@ export default async function EditProductPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireStaff();
+
   const { id } = await params;
 
   const [product, categories, collections] = await Promise.all([

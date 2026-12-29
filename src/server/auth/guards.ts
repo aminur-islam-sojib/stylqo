@@ -66,9 +66,16 @@ export async function requireAdmin(): Promise<AuthUser> {
   return user;
 }
 
-/** For Route Handlers (returns 401/403 instead of redirecting) */
+/** For Route Handlers / Server Actions (returns null if not ADMIN or STAFF) */
 export async function verifyStaffApi(): Promise<AuthUser | null> {
   const user = await getCurrentUser();
   if (!user || (user.role !== "ADMIN" && user.role !== "STAFF")) return null;
+  return user;
+}
+
+/** For ADMIN-only Route Handlers / Server Actions */
+export async function verifyAdminApi(): Promise<AuthUser | null> {
+  const user = await getCurrentUser();
+  if (!user || user.role !== "ADMIN") return null;
   return user;
 }

@@ -1,7 +1,10 @@
 import { CategoriesManager } from "@/components/admin/Categories/categories-manager";
+import { requireStaff } from "@/server/auth/guards";
 import { prisma } from "@/server/db/prisma";
 
 export default async function AdminCategoriesPage() {
+  await requireStaff();
+
   const categories = await prisma.category.findMany({
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
     include: { _count: { select: { products: true } } },

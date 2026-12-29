@@ -12,6 +12,7 @@ import {
   Users,
 } from "lucide-react";
 import { prisma } from "@/server/db/prisma";
+import { requireStaff } from "@/server/auth/guards";
 import { formatBDT } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { KpiSparkline } from "@/components/admin/Dashboard/kpi-sparkline";
@@ -62,6 +63,8 @@ async function DashboardContent({
 }: {
   searchParams: Promise<{ range?: string }>;
 }) {
+  await requireStaff();
+
   const sp = await searchParams;
   const rawRange = sp.range?.toLowerCase() as RangeKey | undefined;
   const range: RangeKey = rawRange && rawRange in RANGE_DAYS ? rawRange : "30d";

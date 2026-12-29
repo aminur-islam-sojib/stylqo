@@ -1,7 +1,10 @@
 import { CouponsManager } from "@/components/admin/Coupons/coupons-manager";
+import { requireAdmin } from "@/server/auth/guards";
 import { prisma } from "@/server/db/prisma";
 
 export default async function AdminCouponsPage() {
+  await requireAdmin();
+
   const coupons = await prisma.coupon.findMany({
     orderBy: { createdAt: "desc" },
   });
