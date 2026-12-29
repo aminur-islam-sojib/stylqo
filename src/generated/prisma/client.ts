@@ -82,6 +82,11 @@ export type OrderItem = Prisma.OrderItemModel
  */
 export type OrderStatusHistory = Prisma.OrderStatusHistoryModel
 /**
+ * Model PasswordResetToken
+ * 
+ */
+export type PasswordResetToken = Prisma.PasswordResetTokenModel
+/**
  * Model Product
  * 
  */

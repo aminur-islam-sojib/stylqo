@@ -40,10 +40,13 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 | Variable | Description |
 | --- | --- |
 | `DATABASE_URL` | PostgreSQL connection string |
-| `AUTH_SECRET` | Random secret (at least 16 chars, recommend 32+ bytes) used to sign session & receipt cookies and hash IPs |
-| `REDIS_URL` | Hosted Redis URL (used for distributed rate limiting; falls back to a per-instance in-memory limiter with warnings if missing/unreachable) |
-| `SEED_ADMIN_EMAIL` | Admin email for `prisma/seed.ts` |
-| `SEED_ADMIN_PASSWORD` | **Required in production** when running `prisma/seed.ts` |
+| `AUTH_SECRET` | Random secret (at least 32 chars, must not be the placeholder) used to sign session & receipt cookies and hash IPs |
+| `REDIS_URL` | Hosted Redis URL (used for distributed rate limiting with atomic Lua script; falls back to a per-instance in-memory limiter with warnings if missing/unreachable) |
+| `APP_URL` | Canonical app origin (e.g. `https://stylqo.com`) used to build password reset links (never uses request `Host` header) |
+| `RESEND_API_KEY` | Resend API key for transactional password reset emails (required in production; dev logs the link to console if unset) |
+| `EMAIL_FROM` | Verified sender address for Resend (e.g. `STYLQO <no-reply@stylqo.com>`) |
+| `SEED_ADMIN_EMAIL` | Admin email for `prisma/seed.ts` (lowercased automatically) |
+| `SEED_ADMIN_PASSWORD` | **Required in every environment** when running `prisma/seed.ts` |
 | `S3_ENDPOINT` / `S3_REGION` / `S3_BUCKET` / `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | Object storage credentials for image uploads |
 
 ### Future VPS Deployment (Nginx Reverse Proxy)

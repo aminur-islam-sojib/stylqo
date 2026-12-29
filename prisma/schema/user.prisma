@@ -10,7 +10,8 @@ model User {
   createdAt      DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  orders        Order[]
-  wishlistItems WishlistItem[]
-  statusChanges OrderStatusHistory[]
+  orders              Order[]
+  wishlistItems       WishlistItem[]
+  statusChanges       OrderStatusHistory[]
+  passwordResetTokens PasswordResetToken[]
 }
