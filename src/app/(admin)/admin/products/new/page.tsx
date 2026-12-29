@@ -4,6 +4,8 @@ import { prisma } from "@/server/db/prisma";
 import { requireStaff } from "@/server/auth/guards";
 import { ProductForm } from "@/components/admin/Product/product-form";
 
+export const instant = false;
+
 export default async function NewProductPage() {
   await requireStaff();
 

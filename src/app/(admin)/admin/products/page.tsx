@@ -13,6 +13,8 @@ const STATUS_BADGE: Record<ProductStatus, string> = {
   ARCHIVED: "bg-stone-200 text-stone-700 border-stone-300",
 };
 
+export const instant = false;
+
 export default async function AdminProductsPage({
   searchParams,
 }: {

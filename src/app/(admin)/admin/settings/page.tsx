@@ -2,6 +2,8 @@ import { prisma } from "@/server/db/prisma";
 import { requireAdmin } from "@/server/auth/guards";
 import { SettingsForm } from "@/components/admin/Settings/settings-form";
 
+export const instant = false;
+
 export default async function AdminSettingsPage() {
   await requireAdmin();
 

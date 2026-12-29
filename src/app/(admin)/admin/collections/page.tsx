@@ -2,6 +2,8 @@ import { CollectionsManager } from "@/components/admin/Collections/collections-m
 import { requireStaff } from "@/server/auth/guards";
 import { prisma } from "@/server/db/prisma";
 
+export const instant = false;
+
 export default async function AdminCollectionsPage() {
   await requireStaff();
 

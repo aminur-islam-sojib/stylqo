@@ -2,6 +2,8 @@ import { ShippingManager } from "@/components/admin/Shipping/shipping-manager";
 import { requireAdmin } from "@/server/auth/guards";
 import { prisma } from "@/server/db/prisma";
 
+export const instant = false;
+
 export default async function AdminShippingPage() {
   await requireAdmin();
 

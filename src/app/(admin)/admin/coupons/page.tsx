@@ -2,6 +2,8 @@ import { CouponsManager } from "@/components/admin/Coupons/coupons-manager";
 import { requireAdmin } from "@/server/auth/guards";
 import { prisma } from "@/server/db/prisma";
 
+export const instant = false;
+
 export default async function AdminCouponsPage() {
   await requireAdmin();
 

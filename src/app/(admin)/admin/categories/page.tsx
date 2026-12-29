@@ -2,6 +2,8 @@ import { CategoriesManager } from "@/components/admin/Categories/categories-mana
 import { requireStaff } from "@/server/auth/guards";
 import { prisma } from "@/server/db/prisma";
 
+export const instant = false;
+
 export default async function AdminCategoriesPage() {
   await requireStaff();
 

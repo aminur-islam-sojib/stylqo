@@ -9,6 +9,8 @@ import { OrderStatusBadge } from "@/components/admin/order-status-badge";
 import { PrintButton } from "@/components/store/Checkout/print-button";
 import { OrderDetailActions } from "@/components/admin/order/order-detail-actions";
 
+export const instant = false;
+
 export default async function AdminOrderDetailPage({
   params,
 }: {
