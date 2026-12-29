@@ -3,6 +3,7 @@ import crypto from "crypto";
 import { prisma } from "@/server/db/prisma";
 import { ALLOWED_ORDER_TRANSITIONS } from "@/lib/constants";
 import { normalizeBDPhone } from "@/lib/format";
+import { mergeAndValidateCartItems } from "@/lib/order-rules";
 import type { CheckoutInput } from "@/lib/validators/checkout.schema";
 import type { OrderStatus } from "@/generated/prisma/client";
 
@@ -92,18 +93,13 @@ export async function createCodOrder(
   input: CheckoutInput,
   context: { userId?: string | null; ipAddress?: string | null } = {},
 ) {
-  // 1. Merge duplicate variantIds so stock checks can't be bypassed
-  const qtyByVariant = new Map<string, number>();
-  for (const item of input.items) {
-    qtyByVariant.set(
-      item.variantId,
-      (qtyByVariant.get(item.variantId) ?? 0) + item.qty,
-    );
+  // 1. Merge duplicate variantIds & enforce line/qty caps after merging
+  const merged = mergeAndValidateCartItems(input.items);
+  if (!merged.ok) {
+    throw new OrderError(merged.error, 400);
   }
+  const { qtyByVariant } = merged;
   const variantIds = Array.from(qtyByVariant.keys());
-  if (variantIds.length === 0) {
-    throw new OrderError("Your cart is empty", 400);
-  }
 
   const normalizedPhone = normalizeBDPhone(input.phone);
   const normalizedAltPhone = input.altPhone
