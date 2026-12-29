@@ -1,10 +1,14 @@
 "use server";
 
 import bcrypt from "bcryptjs";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "@/server/db/prisma";
 import { loginSchema, registerSchema } from "@/lib/validators/auth.schema";
+import { getClientIpFromHeaders } from "@/lib/client-ip";
 import { normalizeBDPhone } from "@/lib/format";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { hashIp } from "@/server/services/order.service";
 import { clearSessionCookie, setSessionCookie } from "@/server/auth/session";
 
 export interface AuthActionState {
@@ -25,6 +29,28 @@ export async function loginAction(
   }
 
   const email = parsed.data.email.toLowerCase();
+  const reqHeaders = await headers();
+  const ipHash = hashIp(getClientIpFromHeaders(reqHeaders)) ?? "unknown";
+
+  const [ipLimit, emailLimit] = await Promise.all([
+    checkRateLimit({
+      key: `rl:login:ip:${ipHash}`,
+      limit: 10,
+      windowSec: 600,
+    }),
+    checkRateLimit({
+      key: `rl:login:email:${email}`,
+      limit: 10,
+      windowSec: 600,
+    }),
+  ]);
+
+  if (!ipLimit.allowed || !emailLimit.allowed) {
+    return {
+      error: "Too many login attempts. Please try again in a few minutes.",
+    };
+  }
+
   const user = await prisma.user.findUnique({ where: { email } });
 
   if (!user || !user.isActive) {
@@ -75,6 +101,21 @@ export async function registerAction(
 
   const email = parsed.data.email.toLowerCase();
   const phone = normalizeBDPhone(parsed.data.phone);
+  const reqHeaders = await headers();
+  const ipHash = hashIp(getClientIpFromHeaders(reqHeaders)) ?? "unknown";
+
+  const ipLimit = await checkRateLimit({
+    key: `rl:register:ip:${ipHash}`,
+    limit: 5,
+    windowSec: 600,
+  });
+
+  if (!ipLimit.allowed) {
+    return {
+      error:
+        "Too many registration attempts. Please try again in a few minutes.",
+    };
+  }
 
   const existing = await prisma.user.findFirst({
     where: { OR: [{ email }, { phone }] },

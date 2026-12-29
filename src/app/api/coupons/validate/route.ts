@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { OrderError, previewCoupon } from "@/server/services/order.service";
+import { getClientIp } from "@/lib/client-ip";
+import { checkRateLimit } from "@/lib/rate-limit";
+import {
+  hashIp,
+  OrderError,
+  previewCoupon,
+} from "@/server/services/order.service";
 
 const validateCouponSchema = z.object({
   code: z.string().trim().min(1, "Enter a coupon code").max(32),
@@ -8,6 +14,23 @@ const validateCouponSchema = z.object({
 });
 
 export async function POST(req: Request) {
+  const ipHash = hashIp(getClientIp(req)) ?? "unknown";
+  const rate = await checkRateLimit({
+    key: `rl:coupon:ip:${ipHash}`,
+    limit: 15,
+    windowSec: 600,
+  });
+
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Too many coupon attempts. Please try again in a few minutes." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(rate.retryAfterSec) },
+      },
+    );
+  }
+
   const body = await req.json().catch(() => null);
   const parsed = validateCouponSchema.safeParse(body);
 

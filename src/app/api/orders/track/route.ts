@@ -1,9 +1,31 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/server/db/prisma";
 import { trackOrderSchema } from "@/lib/validators/checkout.schema";
+import { getClientIp } from "@/lib/client-ip";
 import { normalizeBDPhone } from "@/lib/format";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { hashIp } from "@/server/services/order.service";
 
 export async function GET(req: Request) {
+  const ipHash = hashIp(getClientIp(req)) ?? "unknown";
+  const ipRate = await checkRateLimit({
+    key: `rl:track:ip:${ipHash}`,
+    limit: 20,
+    windowSec: 600,
+  });
+
+  if (!ipRate.allowed) {
+    return NextResponse.json(
+      {
+        error: "Too many tracking requests. Please try again in a few minutes.",
+      },
+      {
+        status: 429,
+        headers: { "Retry-After": String(ipRate.retryAfterSec) },
+      },
+    );
+  }
+
   const { searchParams } = new URL(req.url);
   const parsed = trackOrderSchema.safeParse({
     orderNo: searchParams.get("orderNo") ?? "",
@@ -19,6 +41,24 @@ export async function GET(req: Request) {
 
   const orderNo = parsed.data.orderNo.trim().toUpperCase();
   const phone = normalizeBDPhone(parsed.data.phone);
+
+  const phoneRate = await checkRateLimit({
+    key: `rl:track:phone:${phone}`,
+    limit: 20,
+    windowSec: 600,
+  });
+
+  if (!phoneRate.allowed) {
+    return NextResponse.json(
+      {
+        error: "Too many tracking requests. Please try again in a few minutes.",
+      },
+      {
+        status: 429,
+        headers: { "Retry-After": String(phoneRate.retryAfterSec) },
+      },
+    );
+  }
 
   const order = await prisma.order.findFirst({
     where: { orderNo, phone },

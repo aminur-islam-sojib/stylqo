@@ -1,31 +1,105 @@
 import "server-only";
 import Redis from "ioredis";
 
-const globalForRedis = globalThis as unknown as {
+interface MemoryEntry {
+  count: number;
+  resetAt: number;
+}
+
+const MAX_MEMORY_ENTRIES = 10_000;
+const WARN_COOLDOWN_MS = 60_000;
+
+const globalForRateLimit = globalThis as unknown as {
   redisClient: Redis | undefined;
+  memoryRateLimits: Map<string, MemoryEntry> | undefined;
+  lastRedisWarnAt: number | undefined;
 };
+
+function getMemoryStore(): Map<string, MemoryEntry> {
+  if (!globalForRateLimit.memoryRateLimits) {
+    globalForRateLimit.memoryRateLimits = new Map<string, MemoryEntry>();
+  }
+  return globalForRateLimit.memoryRateLimits;
+}
+
+function warnFallback(reason: string) {
+  const now = Date.now();
+  const last = globalForRateLimit.lastRedisWarnAt ?? 0;
+  if (now - last < WARN_COOLDOWN_MS) return;
+  globalForRateLimit.lastRedisWarnAt = now;
+  console.warn(
+    `[rate-limit] Redis unavailable (${reason}); using in-memory fallback limiter.`,
+  );
+}
 
 function getRedis(): Redis | null {
   const url = process.env.REDIS_URL;
   if (!url) return null;
 
-  if (!globalForRedis.redisClient) {
-    globalForRedis.redisClient = new Redis(url, {
+  if (!globalForRateLimit.redisClient) {
+    globalForRateLimit.redisClient = new Redis(url, {
       maxRetriesPerRequest: 1,
       enableOfflineQueue: false,
       lazyConnect: true,
     });
-    globalForRedis.redisClient.on("error", () => {
-      // Prevent unhandled error crashes in dev if Redis restarts
+    globalForRateLimit.redisClient.on("error", () => {
+      // Prevent unhandled error crashes if Redis restarts
     });
   }
-  return globalForRedis.redisClient;
+  return globalForRateLimit.redisClient;
 }
 
 export interface RateLimitResult {
   allowed: boolean;
   remaining: number;
   retryAfterSec: number;
+}
+
+function checkMemoryRateLimit(params: {
+  key: string;
+  limit: number;
+  windowSec: number;
+}): RateLimitResult {
+  const store = getMemoryStore();
+  const now = Date.now();
+  const windowMs = params.windowSec * 1000;
+
+  if (store.size >= MAX_MEMORY_ENTRIES) {
+    for (const [entryKey, entry] of store) {
+      if (entry.resetAt <= now) {
+        store.delete(entryKey);
+      }
+    }
+    if (store.size >= MAX_MEMORY_ENTRIES) {
+      const oldestKey = store.keys().next().value;
+      if (oldestKey !== undefined) store.delete(oldestKey);
+    }
+  }
+
+  const existing = store.get(params.key);
+  if (!existing || existing.resetAt <= now) {
+    store.set(params.key, { count: 1, resetAt: now + windowMs });
+    return {
+      allowed: true,
+      remaining: Math.max(0, params.limit - 1),
+      retryAfterSec: 0,
+    };
+  }
+
+  existing.count += 1;
+  if (existing.count > params.limit) {
+    return {
+      allowed: false,
+      remaining: 0,
+      retryAfterSec: Math.max(1, Math.ceil((existing.resetAt - now) / 1000)),
+    };
+  }
+
+  return {
+    allowed: true,
+    remaining: Math.max(0, params.limit - existing.count),
+    retryAfterSec: 0,
+  };
 }
 
 export async function checkRateLimit(params: {
@@ -35,7 +109,8 @@ export async function checkRateLimit(params: {
 }): Promise<RateLimitResult> {
   const redis = getRedis();
   if (!redis) {
-    return { allowed: true, remaining: params.limit, retryAfterSec: 0 };
+    warnFallback("REDIS_URL is not configured");
+    return checkMemoryRateLimit(params);
   }
 
   try {
@@ -62,8 +137,9 @@ export async function checkRateLimit(params: {
       remaining: Math.max(0, params.limit - current),
       retryAfterSec: 0,
     };
-  } catch {
-    // Fail open so checkout never breaks if Redis is temporarily unreachable
-    return { allowed: true, remaining: params.limit, retryAfterSec: 0 };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "connection error";
+    warnFallback(message);
+    return checkMemoryRateLimit(params);
   }
 }

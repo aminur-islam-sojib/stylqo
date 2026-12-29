@@ -34,3 +34,29 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+### Required Environment Variables (Vercel / Production)
+
+| Variable | Description |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection string |
+| `AUTH_SECRET` | Random secret (at least 16 chars, recommend 32+ bytes) used to sign session & receipt cookies and hash IPs |
+| `REDIS_URL` | Hosted Redis URL (used for distributed rate limiting; falls back to a per-instance in-memory limiter with warnings if missing/unreachable) |
+| `SEED_ADMIN_EMAIL` | Admin email for `prisma/seed.ts` |
+| `SEED_ADMIN_PASSWORD` | **Required in production** when running `prisma/seed.ts` |
+| `S3_ENDPOINT` / `S3_REGION` / `S3_BUCKET` / `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | Object storage credentials for image uploads |
+
+### Future VPS Deployment (Nginx Reverse Proxy)
+
+`src/lib/client-ip.ts` reads the client IP from `x-forwarded-for`. On Vercel, the platform edge sets this header safely. When moving to a VPS behind Nginx, **overwrite** `X-Forwarded-For` with `$remote_addr` so clients cannot spoof their IP to bypass rate limits:
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+```

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { checkoutSchema } from "@/lib/validators/checkout.schema";
+import { getClientIp } from "@/lib/client-ip";
 import { normalizeBDPhone } from "@/lib/format";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getCurrentUser } from "@/server/auth/guards";
@@ -53,12 +54,6 @@ function getExpectedValueLabel(expected: string): string {
     default:
       return "a valid value";
   }
-}
-
-function getClientIp(req: Request): string | null {
-  const forwarded = req.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0]?.trim() || null;
-  return req.headers.get("x-real-ip") ?? null;
 }
 
 export async function POST(req: Request) {
