@@ -6,8 +6,7 @@ import {
   getProductBySlug,
   getRelatedProducts,
 } from "@/server/services/product.service";
-import { prisma } from "@/server/db/prisma";
-import { getCurrentUser } from "@/server/auth/guards";
+import { getWishlistIds } from "@/server/services/wishlist.service";
 import { getMediaUrl } from "@/lib/format";
 import { ProductGrid } from "@/components/store/Home/product-grid";
 import { ProductGridSkeleton } from "@/components/store/Home/product-grid-skeleton";
@@ -54,24 +53,15 @@ async function ProductContent({
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const [related, user] = await Promise.all([
+  const [related, wishlistIds] = await Promise.all([
     getRelatedProducts({
       productId: product.id,
       categoryId: product.category?.id ?? null,
       limit: 4,
     }),
-    getCurrentUser(),
+    getWishlistIds(),
   ]);
-  const isWishlisted = user
-    ? Boolean(
-        await prisma.wishlistItem.findUnique({
-          where: {
-            userId_productId: { userId: user.id, productId: product.id },
-          },
-          select: { id: true },
-        }),
-      )
-    : false;
+  const isWishlisted = wishlistIds.includes(product.id);
 
   return (
     <div className="space-y-16">

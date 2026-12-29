@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { Heart, Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { Logo } from "@/components/shared/logo";
 import { useCartStore } from "@/store/cart.store";
+import { useWishlistStore } from "@/store/wishlist.store";
 import { cn } from "@/lib/utils";
 import {
   Sheet,
@@ -46,12 +47,16 @@ export function StoreHeader({
   const storeCount = useCartStore((s) =>
     s.items.reduce((sum, i) => sum + i.qty, 0),
   );
+  const wishlistHydrated = useWishlistStore((s) => s.hydrated);
+  const wishlistStoreCount = useWishlistStore((s) => s.ids.length);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
   const displayCount = mounted ? storeCount : cartCount;
+  const displayWishlistCount =
+    mounted && wishlistHydrated ? wishlistStoreCount : wishlistCount;
 
   const isActive = (href: string) => {
     if (href === "/shop") return pathname === "/shop";
@@ -157,9 +162,9 @@ export function StoreHeader({
                 isActive("/wishlist") && "fill-espresso",
               )}
             />
-            {wishlistCount > 0 ? (
+            {displayWishlistCount > 0 ? (
               <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-espresso px-1 text-[10px] font-semibold text-white">
-                {wishlistCount}
+                {displayWishlistCount}
               </span>
             ) : null}
           </Link>
@@ -229,9 +234,9 @@ export function StoreHeader({
               className={mobileLinkCls(isActive("/wishlist"))}
             >
               <span>Wishlist</span>
-              {wishlistCount > 0 ? (
+              {displayWishlistCount > 0 ? (
                 <span className="rounded-full bg-espresso px-2 py-0.5 text-[10px] font-semibold text-white">
-                  {wishlistCount}
+                  {displayWishlistCount}
                 </span>
               ) : null}
             </Link>

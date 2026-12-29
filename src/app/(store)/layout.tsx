@@ -1,8 +1,10 @@
 import { Suspense } from "react";
 import { prisma } from "@/server/db/prisma";
 import { getSession } from "@/server/auth/session";
+import { getWishlistIds } from "@/server/services/wishlist.service";
 import { StoreHeader } from "@/components/store/Home/store-header";
 import { StoreFooter } from "@/components/store/Home/store-footer";
+import { WishlistHydrator } from "@/components/store/Wishlist/wishlist-hydrator";
 
 function ServiceUnavailable() {
   return (
@@ -39,32 +41,23 @@ async function StoreShell({ children }: { children: React.ReactNode }) {
     return null;
   });
 
-  const [storeData, session] = await Promise.all([
+  const [storeData, session, wishlistIds] = await Promise.all([
     storeDataPromise,
     getSession(),
+    getWishlistIds(),
   ]);
   if (!storeData) return <ServiceUnavailable />;
 
   const [settings, categories] = storeData;
-  let wishlistCount = 0;
-  if (session) {
-    try {
-      wishlistCount = await prisma.wishlistItem.count({
-        where: { userId: session.sub },
-      });
-    } catch (error) {
-      console.error("[StoreShell] Service connection failed:", error);
-      return <ServiceUnavailable />;
-    }
-  }
 
   return (
     <div className="flex min-h-screen flex-col">
+      <WishlistHydrator initialIds={wishlistIds} />
       <StoreHeader
         announcementBar={settings?.announcementBar}
         categories={categories}
         isLoggedIn={Boolean(session)}
-        wishlistCount={wishlistCount}
+        wishlistCount={wishlistIds.length}
       />
       <main className="flex-1">{children}</main>
       <StoreFooter

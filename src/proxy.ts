@@ -7,8 +7,7 @@ export async function proxy(request: NextRequest) {
   const session = await verifySessionToken(token);
 
   const isAdminRoute = pathname.startsWith("/admin");
-  const isAccountRoute =
-    pathname.startsWith("/account") || pathname.startsWith("/wishlist");
+  const isAccountRoute = pathname.startsWith("/account");
 
   if (isAdminRoute) {
     if (!session) {
@@ -31,5 +30,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/account/:path*", "/wishlist/:path*"],
+  matcher: ["/admin/:path*", "/account/:path*"],
 };

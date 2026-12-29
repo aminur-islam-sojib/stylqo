@@ -1,7 +1,9 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { prisma } from "@/server/db/prisma";
-import { requireUser } from "@/server/auth/guards";
+import { getSession } from "@/server/auth/session";
+import { getWishlistIds } from "@/server/services/wishlist.service";
 import { ProductGrid } from "@/components/store/Home/product-grid";
 import { ProductGridSkeleton } from "@/components/store/Home/product-grid-skeleton";
 import type { ProductCardDTO } from "@/types/catalog";
@@ -11,33 +13,44 @@ export const metadata: Metadata = {
 };
 
 async function WishlistContent() {
-  const user = await requireUser();
+  const [session, wishlistIds] = await Promise.all([
+    getSession(),
+    getWishlistIds(),
+  ]);
 
-  const items = await prisma.wishlistItem.findMany({
-    where: {
-      userId: user.id,
-      product: { status: "ACTIVE" },
-    },
-    orderBy: { createdAt: "desc" },
-    include: {
-      product: {
-        include: {
-          category: { select: { name: true } },
-          images: {
-            orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }],
-            take: 2,
-            select: { objectKey: true, isPrimary: true, sortOrder: true },
+  const rawProducts =
+    wishlistIds.length > 0
+      ? await prisma.product.findMany({
+          where: {
+            id: { in: wishlistIds },
+            status: "ACTIVE",
           },
-          variants: {
-            where: { isActive: true },
-            select: { size: true, color: true, colorHex: true, stockQty: true },
+          include: {
+            category: { select: { name: true } },
+            images: {
+              orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }],
+              take: 2,
+              select: { objectKey: true, isPrimary: true, sortOrder: true },
+            },
+            variants: {
+              where: { isActive: true },
+              select: {
+                size: true,
+                color: true,
+                colorHex: true,
+                stockQty: true,
+              },
+            },
           },
-        },
-      },
-    },
-  });
+        })
+      : [];
 
-  const products: ProductCardDTO[] = items.map(({ product }) => {
+  const productById = new Map(rawProducts.map((p) => [p.id, p]));
+  const orderedProducts = wishlistIds
+    .map((id) => productById.get(id))
+    .filter((p): p is NonNullable<typeof p> => Boolean(p));
+
+  const products: ProductCardDTO[] = orderedProducts.map((product) => {
     const swatchMap = new Map<string, string | null>();
     const sizeSet = new Set<string>();
     let totalStock = 0;
@@ -67,12 +80,26 @@ async function WishlistContent() {
   });
 
   return (
-    <ProductGrid
-      products={products}
-      emptyTitle="Your wishlist is empty"
-      emptyDescription="Save pieces you love while browsing and come back anytime."
-      clearHref="/shop"
-    />
+    <div className="space-y-6">
+      {!session ? (
+        <p className="rounded-lg border border-border bg-secondary/50 px-4 py-2.5 text-sm text-taupe">
+          <Link
+            href="/login?next=/wishlist"
+            className="font-medium text-espresso underline underline-offset-4 hover:text-espresso-soft"
+          >
+            Sign in
+          </Link>{" "}
+          to keep your wishlist on all devices.
+        </p>
+      ) : null}
+
+      <ProductGrid
+        products={products}
+        emptyTitle="Your wishlist is empty"
+        emptyDescription="Save pieces you love while browsing and come back anytime."
+        clearHref="/shop"
+      />
+    </div>
   );
 }
 

@@ -1,10 +1,12 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useTransition } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { Heart } from "lucide-react";
 import { toast } from "sonner";
+import { MAX_WISHLIST_ITEMS } from "@/lib/wishlist-cookie";
 import { toggleWishlistAction } from "@/server/actions/wishlist.actions";
+import { useWishlistStore } from "@/store/wishlist.store";
 import { cn } from "@/lib/utils";
 
 export function CardWishlistButton({
@@ -15,8 +17,13 @@ export function CardWishlistButton({
   initialWishlisted?: boolean;
 }) {
   const router = useRouter();
-  const [wishlisted, setWishlisted] = useState(initialWishlisted);
+  const pathname = usePathname();
+  const hydrated = useWishlistStore((s) => s.hydrated);
+  const storeWishlisted = useWishlistStore((s) => s.ids.includes(productId));
+  const setIds = useWishlistStore((s) => s.setIds);
   const [isPending, startTransition] = useTransition();
+
+  const wishlisted = hydrated ? storeWishlisted : initialWishlisted;
 
   function handleClick(e: React.MouseEvent) {
     e.preventDefault();
@@ -25,16 +32,18 @@ export function CardWishlistButton({
     startTransition(async () => {
       const res = await toggleWishlistAction(productId);
       if (!res.ok) {
-        if (res.reason === "UNAUTHORIZED") {
-          toast.info("Sign in to save items to your wishlist", {
-            action: { label: "Sign in", onClick: () => router.push("/login") },
-          });
+        if (res.reason === "LIMIT_REACHED") {
+          toast.error(`You can save up to ${MAX_WISHLIST_ITEMS} items`);
           return;
         }
         toast.error("Could not update wishlist");
         return;
       }
-      setWishlisted(res.wishlisted);
+
+      setIds(res.ids);
+      if (pathname === "/wishlist") {
+        router.refresh();
+      }
       toast.success(
         res.wishlisted ? "Saved to wishlist" : "Removed from wishlist",
       );

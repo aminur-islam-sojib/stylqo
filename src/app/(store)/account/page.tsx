@@ -4,6 +4,7 @@ import { Heart, LogOut, Package } from "lucide-react";
 import type { Metadata } from "next";
 import { prisma } from "@/server/db/prisma";
 import { requireUser } from "@/server/auth/guards";
+import { getWishlistIds } from "@/server/services/wishlist.service";
 import { logoutAction } from "@/server/actions/auth.actions";
 import { formatBDT } from "@/lib/format";
 import { OrderStatusBadge } from "@/components/admin/order-status-badge";
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 async function AccountContent() {
   const user = await requireUser();
 
-  const [orders, wishlistCount] = await Promise.all([
+  const [orders, wishlistIds] = await Promise.all([
     prisma.order.findMany({
       where: { userId: user.id },
       orderBy: { createdAt: "desc" },
@@ -29,8 +30,9 @@ async function AccountContent() {
         items: { select: { qty: true } },
       },
     }),
-    prisma.wishlistItem.count({ where: { userId: user.id } }),
+    getWishlistIds(),
   ]);
+  const wishlistCount = wishlistIds.length;
 
   return (
     <div className="space-y-8">

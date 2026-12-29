@@ -11,6 +11,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { sanitizeNextPath } from "@/lib/safe-redirect";
 import { hashIp } from "@/server/services/order.service";
 import { clearSessionCookie, setSessionCookie } from "@/server/auth/session";
+import { mergeGuestWishlistIntoUser } from "@/server/services/wishlist.service";
 
 export interface AuthActionState {
   error?: string;
@@ -72,6 +73,12 @@ export async function loginAction(
     name: user.name,
     email: user.email,
   });
+
+  try {
+    await mergeGuestWishlistIntoUser(user.id);
+  } catch (err) {
+    console.warn("[auth] Failed to merge guest wishlist on login:", err);
+  }
 
   const safeNext = sanitizeNextPath(formData.get("next"));
 
@@ -139,6 +146,12 @@ export async function registerAction(
     name: user.name,
     email: user.email,
   });
+
+  try {
+    await mergeGuestWishlistIntoUser(user.id);
+  } catch (err) {
+    console.warn("[auth] Failed to merge guest wishlist on register:", err);
+  }
 
   redirect("/account");
 }
