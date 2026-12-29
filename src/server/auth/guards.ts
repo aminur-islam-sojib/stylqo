@@ -1,6 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { prisma } from "@/server/db/prisma";
+import { isSessionVersionValid } from "@/lib/auth-tokens";
 import { getSession } from "@/server/auth/session";
 import type { UserRole } from "@/generated/prisma/client";
 
@@ -25,10 +26,17 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
       phone: true,
       role: true,
       isActive: true,
+      sessionVersion: true,
     },
   });
 
-  if (!user || !user.isActive) return null;
+  if (
+    !user ||
+    !user.isActive ||
+    !isSessionVersionValid(session.sv, user.sessionVersion)
+  ) {
+    return null;
+  }
 
   return {
     id: user.id,

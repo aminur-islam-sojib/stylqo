@@ -17,6 +17,11 @@ export interface AuthActionState {
   error?: string;
 }
 
+// Pre-computed bcrypt hash (cost 12) used when a user does not exist or is inactive
+// so login always runs one bcrypt compare and avoids timing-based user enumeration.
+const DUMMY_PASSWORD_HASH =
+  "$2b$12$C6UzMDM.H6dfI/f/IKcEeO4gG0yB7lP5jM8f5m1wP4rQ2sT6uV8w.";
+
 export async function loginAction(
   _prevState: AuthActionState,
   formData: FormData,
@@ -30,24 +35,24 @@ export async function loginAction(
     return { error: parsed.error.issues[0]?.message ?? "Invalid credentials" };
   }
 
-  const email = parsed.data.email.toLowerCase();
+  const email = parsed.data.email.trim().toLowerCase();
   const reqHeaders = await headers();
   const ipHash = hashIp(getClientIpFromHeaders(reqHeaders)) ?? "unknown";
 
-  const [ipLimit, emailLimit] = await Promise.all([
+  const [ipEmailLimit, emailLimit] = await Promise.all([
     checkRateLimit({
-      key: `rl:login:ip:${ipHash}`,
+      key: `rl:login:ip_email:${ipHash}:${email}`,
       limit: 10,
       windowSec: 600,
     }),
     checkRateLimit({
       key: `rl:login:email:${email}`,
-      limit: 10,
+      limit: 50,
       windowSec: 600,
     }),
   ]);
 
-  if (!ipLimit.allowed || !emailLimit.allowed) {
+  if (!ipEmailLimit.allowed || !emailLimit.allowed) {
     return {
       error: "Too many login attempts. Please try again in a few minutes.",
     };
@@ -55,15 +60,11 @@ export async function loginAction(
 
   const user = await prisma.user.findUnique({ where: { email } });
 
-  if (!user || !user.isActive) {
-    return { error: "Invalid email or password" };
-  }
-
   const passwordValid = await bcrypt.compare(
     parsed.data.password,
-    user.passwordHash,
+    user?.passwordHash ?? DUMMY_PASSWORD_HASH,
   );
-  if (!passwordValid) {
+  if (!user || !user.isActive || !passwordValid) {
     return { error: "Invalid email or password" };
   }
 
@@ -72,6 +73,7 @@ export async function loginAction(
     role: user.role,
     name: user.name,
     email: user.email,
+    sv: user.sessionVersion,
   });
 
   try {
@@ -145,6 +147,7 @@ export async function registerAction(
     role: user.role,
     name: user.name,
     email: user.email,
+    sv: user.sessionVersion,
   });
 
   try {

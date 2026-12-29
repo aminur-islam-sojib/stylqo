@@ -55,6 +55,7 @@ interface TrackedOrder {
   total: number;
   courierName?: string | null;
   trackingCode?: string | null;
+  canViewInvoice?: boolean;
   items: TrackedOrderItem[];
 }
 
@@ -556,13 +557,17 @@ export function TrackOrderClient({
 
             {/* Footer Action Strip */}
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 pt-1">
-              <Link
-                href={invoiceHref}
-                className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-4 py-2 text-xs font-medium text-espresso transition hover:border-espresso"
-              >
-                <FileText className="h-3.5 w-3.5" />
-                View / Download Invoice
-              </Link>
+              {order.canViewInvoice ? (
+                <Link
+                  href={invoiceHref}
+                  className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-4 py-2 text-xs font-medium text-espresso transition hover:border-espresso"
+                >
+                  <FileText className="h-3.5 w-3.5" />
+                  View / Download Invoice
+                </Link>
+              ) : (
+                <span />
+              )}
 
               {whatsappHref && (
                 <a

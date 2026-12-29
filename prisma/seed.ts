@@ -33,15 +33,16 @@ async function main() {
     },
   });
 
-  // 2. Admin user (SEED_ADMIN_PASSWORD is required in production)
-  const adminEmail = process.env.SEED_ADMIN_EMAIL ?? "admin@stylqo.com";
-  const envAdminPassword = process.env.SEED_ADMIN_PASSWORD?.trim();
-  if (!envAdminPassword && process.env.NODE_ENV === "production") {
+  // 2. Admin user (SEED_ADMIN_PASSWORD is required in every environment)
+  const adminEmail = (process.env.SEED_ADMIN_EMAIL ?? "admin@stylqo.com")
+    .trim()
+    .toLowerCase();
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD?.trim();
+  if (!adminPassword) {
     throw new Error(
-      "SEED_ADMIN_PASSWORD must be set when running seed in production",
+      "SEED_ADMIN_PASSWORD must be set when running prisma/seed.ts",
     );
   }
-  const adminPassword = envAdminPassword || "ChangeMe123!";
   const passwordHash = await bcrypt.hash(adminPassword, 12);
 
   await prisma.user.upsert({
@@ -308,7 +309,7 @@ async function main() {
   }
 
   console.log("Seed completed successfully.");
-  console.log(`Admin login: ${adminEmail} / ${adminPassword}`);
+  console.log(`Admin email: ${adminEmail}`);
 }
 
 main()

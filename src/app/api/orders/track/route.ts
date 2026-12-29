@@ -4,7 +4,8 @@ import { trackOrderSchema } from "@/lib/validators/checkout.schema";
 import { getClientIp } from "@/lib/client-ip";
 import { normalizeBDPhone } from "@/lib/format";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { grantOrderReceiptCookie } from "@/server/auth/order-receipt";
+import { getCurrentUser } from "@/server/auth/guards";
+import { hasOrderReceiptCookie } from "@/server/auth/order-receipt";
 import { hashIp } from "@/server/services/order.service";
 
 export async function GET(req: Request) {
@@ -65,6 +66,7 @@ export async function GET(req: Request) {
     where: { orderNo, phone },
     select: {
       orderNo: true,
+      userId: true,
       customerName: true,
       district: true,
       area: true,
@@ -108,9 +110,24 @@ export async function GET(req: Request) {
     );
   }
 
-  await grantOrderReceiptCookie(order.orderNo);
+  // Do NOT grant the receipt cookie from tracking lookup; only report whether
+  // this caller is already allowed to view the full invoice.
+  const [hasReceipt, currentUser] = await Promise.all([
+    hasOrderReceiptCookie(order.orderNo),
+    getCurrentUser(),
+  ]);
+  const isOwner = Boolean(currentUser && order.userId === currentUser.id);
+  const isStaff =
+    currentUser?.role === "ADMIN" || currentUser?.role === "STAFF";
+  const canViewInvoice = hasReceipt || isOwner || isStaff;
 
-  return NextResponse.json(order, {
-    headers: { "Cache-Control": "no-store" },
-  });
+  const { userId: _omitUserId, ...publicOrder } = order;
+  void _omitUserId;
+
+  return NextResponse.json(
+    { ...publicOrder, canViewInvoice },
+    {
+      headers: { "Cache-Control": "no-store" },
+    },
+  );
 }

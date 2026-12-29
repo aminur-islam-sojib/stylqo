@@ -1,58 +1,40 @@
-import { SignJWT, jwtVerify } from "jose";
 import { io } from "next/cache";
 import { cookies } from "next/headers";
+import {
+  SESSION_MAX_AGE_SEC,
+  signSessionTokenWithEnv,
+  verifySessionTokenWithEnv,
+} from "@/lib/auth-tokens";
 import type { UserRole } from "@/generated/prisma/client";
 
 export const SESSION_COOKIE_NAME = "stylqo_session";
-const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
 
 export interface SessionPayload {
   sub: string; // User ID
   role: UserRole;
   name: string;
   email: string;
-}
-
-function getSecretKey() {
-  const secret = process.env.AUTH_SECRET;
-  if (!secret || secret.length < 16) {
-    throw new Error("AUTH_SECRET must be set and at least 16 characters long");
-  }
-  return new TextEncoder().encode(secret);
+  sv: number; // User.sessionVersion
 }
 
 export async function signSessionToken(
   payload: SessionPayload,
 ): Promise<string> {
-  return new SignJWT({ ...payload })
-    .setProtectedHeader({ alg: "HS256" })
-    .setIssuedAt()
-    .setExpirationTime(`${SESSION_MAX_AGE}s`)
-    .sign(getSecretKey());
+  return signSessionTokenWithEnv(payload);
 }
 
 export async function verifySessionToken(
   token: string | undefined,
 ): Promise<SessionPayload | null> {
-  if (!token) return null;
-  try {
-    const { payload } = await jwtVerify(token, getSecretKey());
-    if (
-      typeof payload.sub !== "string" ||
-      typeof payload.role !== "string" ||
-      typeof payload.email !== "string"
-    ) {
-      return null;
-    }
-    return {
-      sub: payload.sub,
-      role: payload.role as UserRole,
-      name: typeof payload.name === "string" ? payload.name : "",
-      email: payload.email,
-    };
-  } catch {
-    return null;
-  }
+  const payload = await verifySessionTokenWithEnv(token);
+  if (!payload) return null;
+  return {
+    sub: payload.sub,
+    role: payload.role as UserRole,
+    name: payload.name,
+    email: payload.email,
+    sv: payload.sv,
+  };
 }
 
 export async function setSessionCookie(payload: SessionPayload): Promise<void> {
@@ -63,7 +45,7 @@ export async function setSessionCookie(payload: SessionPayload): Promise<void> {
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: SESSION_MAX_AGE,
+    maxAge: SESSION_MAX_AGE_SEC,
   });
 }
 
