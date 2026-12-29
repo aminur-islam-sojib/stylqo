@@ -4,6 +4,7 @@ import { getClientIp } from "@/lib/client-ip";
 import { normalizeBDPhone } from "@/lib/format";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getCurrentUser } from "@/server/auth/guards";
+import { grantOrderReceiptCookie } from "@/server/auth/order-receipt";
 import {
   createCodOrder,
   hashIp,
@@ -145,6 +146,8 @@ export async function POST(req: Request) {
       userId: user?.id ?? null,
       ipAddress: clientIp,
     });
+
+    await grantOrderReceiptCookie(order.orderNo);
 
     return NextResponse.json(order, { status: 201 });
   } catch (err) {

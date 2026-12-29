@@ -40,7 +40,8 @@ interface TrackedOrderItem {
 
 interface TrackedOrder {
   orderNo: string;
-  status: OrderStatus | string;
+  orderStatus?: OrderStatus | string;
+  status?: OrderStatus | string;
   customerName: string;
   phone?: string;
   area?: string | null;
@@ -188,7 +189,9 @@ export function TrackOrderClient({
     track(orderNo, phone);
   }
 
-  const normalizedStatus = order?.status?.toUpperCase() ?? "PENDING";
+  const rawStatus = (order?.orderStatus ?? order?.status ?? "PENDING").toUpperCase();
+  const normalizedStatus =
+    rawStatus === "PENDING_CONFIRMATION" ? "PENDING" : rawStatus;
   const statusInfo = STATUS_META[normalizedStatus] ?? STATUS_META.PENDING;
   const isTerminalNegative =
     normalizedStatus === "CANCELLED" || normalizedStatus === "RETURNED";
@@ -208,7 +211,7 @@ export function TrackOrderClient({
     .join(", ");
 
   const invoiceHref = order
-    ? `/order-success/${encodeURIComponent(order.orderNo)}?phone=${encodeURIComponent(phone.trim() || order.phone || "")}`
+    ? `/order-success/${encodeURIComponent(order.orderNo)}`
     : "#";
 
   const whatsappHref =

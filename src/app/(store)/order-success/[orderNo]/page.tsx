@@ -11,7 +11,9 @@ import {
 } from "lucide-react";
 import type { Metadata } from "next";
 import { prisma } from "@/server/db/prisma";
-import { formatBDT, normalizeBDPhone } from "@/lib/format";
+import { formatBDT } from "@/lib/format";
+import { getCurrentUser } from "@/server/auth/guards";
+import { hasOrderReceiptCookie } from "@/server/auth/order-receipt";
 import { PrintButton } from "@/components/store/Checkout/print-button";
 
 export const metadata: Metadata = {
@@ -21,26 +23,17 @@ export const metadata: Metadata = {
 
 interface OrderSuccessProps {
   params: Promise<{ orderNo: string }>;
-  searchParams: Promise<{ phone?: string }>;
 }
 
-async function OrderSuccessContent({
-  params,
-  searchParams,
-}: OrderSuccessProps) {
-  const [{ orderNo }, sp] = await Promise.all([params, searchParams]);
-  const normalizedPhone = sp.phone ? normalizeBDPhone(sp.phone) : "";
+async function OrderSuccessContent({ params }: OrderSuccessProps) {
+  const { orderNo } = await params;
+  const normalizedOrderNo = orderNo.trim().toUpperCase();
 
-  if (!normalizedPhone) {
-    notFound();
-  }
-
-  const [order, settings] = await Promise.all([
-    prisma.order.findFirst({
-      where: {
-        orderNo: orderNo.toUpperCase(),
-        phone: normalizedPhone,
-      },
+  const [hasReceipt, currentUser, order, settings] = await Promise.all([
+    hasOrderReceiptCookie(normalizedOrderNo),
+    getCurrentUser(),
+    prisma.order.findUnique({
+      where: { orderNo: normalizedOrderNo },
       include: { items: true },
     }),
     prisma.storeSetting.findUnique({
@@ -50,6 +43,13 @@ async function OrderSuccessContent({
   ]);
 
   if (!order) {
+    notFound();
+  }
+
+  const isOwner = Boolean(currentUser && order.userId === currentUser.id);
+  const isStaff =
+    currentUser?.role === "ADMIN" || currentUser?.role === "STAFF";
+  if (!hasReceipt && !isOwner && !isStaff) {
     notFound();
   }
 
@@ -155,7 +155,7 @@ async function OrderSuccessContent({
 
             <div className="mt-5 space-y-2.5">
               <Link
-                href={`/track-order?orderNo=${encodeURIComponent(order.orderNo)}&phone=${encodeURIComponent(order.phone)}`}
+                href={`/track-order?orderNo=${encodeURIComponent(order.orderNo)}`}
                 className="flex w-full items-center justify-center gap-2 rounded-full bg-emerald-800 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-emerald-900"
               >
                 Track This Order

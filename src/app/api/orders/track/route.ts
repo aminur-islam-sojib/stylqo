@@ -4,6 +4,7 @@ import { trackOrderSchema } from "@/lib/validators/checkout.schema";
 import { getClientIp } from "@/lib/client-ip";
 import { normalizeBDPhone } from "@/lib/format";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { grantOrderReceiptCookie } from "@/server/auth/order-receipt";
 import { hashIp } from "@/server/services/order.service";
 
 export async function GET(req: Request) {
@@ -94,7 +95,6 @@ export async function GET(req: Request) {
         select: {
           id: true,
           toStatus: true,
-          note: true,
           createdAt: true,
         },
       },
@@ -107,6 +107,8 @@ export async function GET(req: Request) {
       { status: 404 },
     );
   }
+
+  await grantOrderReceiptCookie(order.orderNo);
 
   return NextResponse.json(order, {
     headers: { "Cache-Control": "no-store" },

@@ -270,9 +270,7 @@ export function CheckoutClient({
       }
 
       clearCart();
-      router.push(
-        `/order-success/${encodeURIComponent(data.orderNo)}?phone=${encodeURIComponent(phone.trim())}`,
-      );
+      router.push(`/order-success/${encodeURIComponent(data.orderNo)}`);
     } catch {
       setError("Network error. Please try again.");
     } finally {
