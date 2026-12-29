@@ -100,6 +100,16 @@ export function ProductForm({
     initialData?.images ?? [],
   );
 
+  const initialStockById = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const v of initialData?.variants ?? []) {
+      if (v.id) {
+        map.set(v.id, Math.max(0, Number(v.stockQty) || 0));
+      }
+    }
+    return map;
+  }, [initialData?.variants]);
+
   const availableColors = useMemo(
     () =>
       Array.from(new Set(variants.map((v) => v.color.trim()).filter(Boolean))),
@@ -163,6 +173,9 @@ export function ProductForm({
           colorHex: v.colorHex,
           priceOverride: v.priceOverride ? Number(v.priceOverride) : null,
           stockQty: Math.max(0, Number(v.stockQty) || 0),
+          ...(v.id && initialStockById.has(v.id)
+            ? { expectedStockQty: initialStockById.get(v.id) }
+            : {}),
         })),
         images,
       });

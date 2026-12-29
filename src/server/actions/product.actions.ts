@@ -5,9 +5,20 @@ import { prisma } from "@/server/db/prisma";
 import { verifyStaffApi } from "@/server/auth/guards";
 import { slugify } from "@/lib/format";
 import {
+  assertVariantsBelongToProduct,
+  planVariantStockUpdate,
+} from "@/lib/product-stock";
+import {
   productSaveSchema,
   type ProductSaveInput,
 } from "@/lib/validators/product.schema";
+
+class ProductConflictError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ProductConflictError";
+  }
+}
 
 export async function saveProductAction(rawInput: ProductSaveInput) {
   const staff = await verifyStaffApi();
@@ -74,22 +85,59 @@ export async function saveProductAction(rawInput: ProductSaveInput) {
         where: { productId: saved.id },
         select: { id: true },
       });
+      const existingIds = new Set(existingVariants.map((v) => v.id));
+
+      const submittedIds = data.variants
+        .map((v) => v.id)
+        .filter((id): id is string => Boolean(id));
+      const ownership = assertVariantsBelongToProduct(
+        submittedIds,
+        existingIds,
+      );
+      if (!ownership.ok) {
+        throw new ProductConflictError(
+          "One or more variants do not belong to this product.",
+        );
+      }
+
       const keptIds = new Set<string>();
 
       for (const v of data.variants) {
         if (v.id) {
-          await tx.productVariant.update({
-            where: { id: v.id },
+          const stockPlan = planVariantStockUpdate({
+            submittedStockQty: v.stockQty,
+            expectedStockQty: v.expectedStockQty,
+          });
+          if (!stockPlan.ok) {
+            throw new ProductConflictError(stockPlan.error);
+          }
+
+          const updated = await tx.productVariant.updateMany({
+            where: {
+              id: v.id,
+              productId: saved.id,
+              ...(stockPlan.mode === "conditional"
+                ? { stockQty: stockPlan.expectedStockQty }
+                : {}),
+            },
             data: {
               sku: v.sku.toUpperCase(),
               size: v.size,
               color: v.color,
               colorHex: v.colorHex || null,
               priceOverride: v.priceOverride ?? null,
-              stockQty: v.stockQty,
+              ...(stockPlan.mode === "conditional"
+                ? { stockQty: stockPlan.nextStockQty }
+                : {}),
               isActive: true,
             },
           });
+
+          if (updated.count === 0) {
+            throw new ProductConflictError(
+              `Stock for SKU "${v.sku.toUpperCase()}" changed while you were editing. Refresh the page and try again.`,
+            );
+          }
           keptIds.add(v.id);
         } else {
           const created = await tx.productVariant.create({
@@ -115,7 +163,7 @@ export async function saveProductAction(rawInput: ProductSaveInput) {
 
       if (removedIds.length > 0) {
         await tx.productVariant.updateMany({
-          where: { id: { in: removedIds } },
+          where: { id: { in: removedIds }, productId: saved.id },
           data: { isActive: false },
         });
       }
@@ -147,6 +195,9 @@ export async function saveProductAction(rawInput: ProductSaveInput) {
 
     return { ok: true, id: product.id };
   } catch (err) {
+    if (err instanceof ProductConflictError) {
+      return { ok: false, error: err.message };
+    }
     console.error("saveProductAction error:", err);
     return {
       ok: false,

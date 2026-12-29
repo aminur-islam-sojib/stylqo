@@ -13,6 +13,7 @@ export const variantInputSchema = z.object({
     .or(z.literal("")),
   priceOverride: z.number().int().min(1).nullable().optional(),
   stockQty: z.number().int().min(0),
+  expectedStockQty: z.number().int().min(0).optional(),
 });
 
 export const imageInputSchema = z.object({
