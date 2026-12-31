@@ -340,22 +340,65 @@ export async function getProductBySlug(
 export async function getRelatedProducts(params: {
   productId: string;
   categoryId: string | null;
+  collectionIds?: string[];
   limit?: number;
 }): Promise<ProductCardDTO[]> {
   "use cache";
   cacheTag("products");
   cacheLife("minutes");
 
-  const products = await prisma.product.findMany({
-    where: {
-      status: "ACTIVE",
-      id: { not: params.productId },
-      ...(params.categoryId ? { categoryId: params.categoryId } : {}),
-    },
-    orderBy: { createdAt: "desc" },
-    take: params.limit ?? 4,
-    include: cardInclude,
-  });
+  const limit = params.limit ?? 4;
+  const excludeIds = new Set<string>([params.productId]);
+  const results: ProductCardDTO[] = [];
 
-  return products.map(toProductCardDTO);
+  if (params.categoryId) {
+    const sameCategory = await prisma.product.findMany({
+      where: {
+        status: "ACTIVE",
+        id: { notIn: Array.from(excludeIds) },
+        categoryId: params.categoryId,
+      },
+      orderBy: { createdAt: "desc" },
+      take: limit,
+      include: cardInclude,
+    });
+    for (const p of sameCategory) {
+      excludeIds.add(p.id);
+      results.push(toProductCardDTO(p));
+    }
+  }
+
+  if (results.length < limit && params.collectionIds && params.collectionIds.length > 0) {
+    const sameCollection = await prisma.product.findMany({
+      where: {
+        status: "ACTIVE",
+        id: { notIn: Array.from(excludeIds) },
+        collections: {
+          some: { collectionId: { in: params.collectionIds } },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+      take: limit - results.length,
+      include: cardInclude,
+    });
+    for (const p of sameCollection) {
+      excludeIds.add(p.id);
+      results.push(toProductCardDTO(p));
+    }
+  }
+
+  if (results.length < limit) {
+    const fallback = await prisma.product.findMany({
+      where: {
+        status: "ACTIVE",
+        id: { notIn: Array.from(excludeIds) },
+      },
+      orderBy: { createdAt: "desc" },
+      take: limit - results.length,
+      include: cardInclude,
+    });
+    results.push(...fallback.map(toProductCardDTO));
+  }
+
+  return results;
 }

@@ -57,6 +57,7 @@ async function ProductContent({
     getRelatedProducts({
       productId: product.id,
       categoryId: product.category?.id ?? null,
+      collectionIds: product.collections.map((c) => c.id),
       limit: 4,
     }),
     getWishlistIds(),
