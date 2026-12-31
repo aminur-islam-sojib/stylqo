@@ -24,10 +24,14 @@ export function resolveExpectedZoneKeyword(params: {
 
 export function matchesExpectedShippingZone(params: {
   zoneName: string;
+  zoneCode?: ShippingZoneKeyword | null;
   district: string;
   areaType?: "thana" | "upazila" | null;
 }): boolean {
   const expected = resolveExpectedZoneKeyword(params);
+  if (params.zoneCode) {
+    return params.zoneCode === expected;
+  }
   return params.zoneName.toLowerCase().includes(expected);
 }
 

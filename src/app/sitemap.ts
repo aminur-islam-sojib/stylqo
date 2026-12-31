@@ -3,7 +3,7 @@ import { prisma } from "@/server/db/prisma";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = (
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() || process.env.APP_URL?.trim() || "http://localhost:3000"
   ).replace(/\/$/, "");
 
   const [categories, collections, products] = await Promise.all([

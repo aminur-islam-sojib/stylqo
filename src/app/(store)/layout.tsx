@@ -43,8 +43,14 @@ async function StoreShell({ children }: { children: React.ReactNode }) {
 
   const [storeData, user, wishlistIds] = await Promise.all([
     storeDataPromise,
-    getCurrentUser(),
-    getWishlistIds(),
+    getCurrentUser().catch((error) => {
+      console.error("[StoreShell] Failed to load current user:", error);
+      return null;
+    }),
+    getWishlistIds().catch((error) => {
+      console.error("[StoreShell] Failed to load wishlist:", error);
+      return [] as string[];
+    }),
   ]);
   if (!storeData) return <ServiceUnavailable />;
 

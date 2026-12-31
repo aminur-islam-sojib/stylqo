@@ -23,6 +23,6 @@ export function slugify(text: string): string {
 }
 
 export function getMediaUrl(objectKey: string | null | undefined): string {
-  if (!objectKey) return "/brand/placeholder.png";
+  if (!objectKey) return "/brand/placeholder.svg";
   return `/api/media?key=${encodeURIComponent(objectKey)}`;
 }

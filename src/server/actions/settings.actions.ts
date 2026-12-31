@@ -5,6 +5,24 @@ import { z } from "zod";
 import { prisma } from "@/server/db/prisma";
 import { verifyAdminApi } from "@/server/auth/guards";
 
+const safeHttpUrlSchema = z
+  .string()
+  .trim()
+  .refine(
+    (value) => {
+      if (!value) return true;
+      try {
+        const parsed = new URL(value);
+        return parsed.protocol === "https:" || parsed.protocol === "http:";
+      } catch {
+        return false;
+      }
+    },
+    "URL must start with http:// or https://",
+  )
+  .optional()
+  .or(z.literal(""));
+
 const shippingZoneSchema = z.object({
   id: z.string().optional(),
   name: z.string().trim().min(2).max(60),
@@ -31,8 +49,8 @@ const storeSettingsSchema = z.object({
   whatsappNumber: z.string().trim().max(20).optional(),
   supportEmail: z.string().trim().email().optional().or(z.literal("")),
   announcementBar: z.string().trim().max(160).optional(),
-  facebookUrl: z.string().trim().url().optional().or(z.literal("")),
-  instagramUrl: z.string().trim().url().optional().or(z.literal("")),
+  facebookUrl: safeHttpUrlSchema,
+  instagramUrl: safeHttpUrlSchema,
   metaPixelId: z.string().trim().max(40).optional(),
   gaMeasurementId: z.string().trim().max(40).optional(),
   freeShippingMin: z.number().int().min(0).nullable().optional(),
@@ -53,6 +71,18 @@ export async function saveShippingZoneAction(
   }
 
   const data = parsed.data;
+  const normalizedZoneName = data.name.toLowerCase();
+  if (
+    !normalizedZoneName.includes("inside") &&
+    !normalizedZoneName.includes("sub") &&
+    !normalizedZoneName.includes("outside")
+  ) {
+    return {
+      ok: false,
+      error:
+        'Zone name must include "Inside", "Sub", or "Outside" so checkout zone matching continues to work.',
+    };
+  }
   try {
     const payload = {
       name: data.name,
