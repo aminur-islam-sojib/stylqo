@@ -4,6 +4,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { prisma } from "@/server/db/prisma";
 import { verifyStaffApi } from "@/server/auth/guards";
 import { slugify } from "@/lib/format";
+import { deleteStoredImage } from "@/server/adapters/storage.adapter";
 import {
   assertVariantsBelongToProduct,
   planVariantStockUpdate,
@@ -38,6 +39,16 @@ export async function saveProductAction(rawInput: ProductSaveInput) {
   const slug = slugify(data.slug || data.name);
 
   try {
+    const previous = data.id
+      ? await prisma.product.findUnique({
+          where: { id: data.id },
+          select: {
+            slug: true,
+            images: { select: { objectKey: true } },
+          },
+        })
+      : null;
+
     const product = await prisma.$transaction(async (tx) => {
       // 1. Create or update Product core fields
       const baseFields = {
@@ -186,6 +197,21 @@ export async function saveProductAction(rawInput: ProductSaveInput) {
 
       return saved;
     });
+
+    if (previous) {
+      const keptKeys = new Set(data.images.map((img) => img.objectKey));
+      const removedKeys = previous.images
+        .map((img) => img.objectKey)
+        .filter((key) => !keptKeys.has(key));
+      if (removedKeys.length > 0) {
+        await Promise.allSettled(
+          removedKeys.map((key) => deleteStoredImage(key)),
+        );
+      }
+      if (previous.slug !== product.slug) {
+        revalidateTag(`product-${previous.slug}`, "max");
+      }
+    }
 
     revalidateTag("products", "max");
     revalidateTag("collections", "max");

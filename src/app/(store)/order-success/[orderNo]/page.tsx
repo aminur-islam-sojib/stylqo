@@ -169,9 +169,9 @@ async function OrderSuccessContent({ params }: OrderSuccessProps) {
 
                 {settings?.whatsappNumber ? (
                   <a
-                    href={`https://wa.me/${settings.whatsappNumber}?text=${whatsappText}`}
+                    href={`https://wa.me/${settings.whatsappNumber.replace(/\D/g, "")}?text=${whatsappText}`}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     aria-label="WhatsApp Support"
                     className="inline-flex h-10.5 w-10.5 shrink-0 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50/70 text-emerald-800 transition hover:border-emerald-400 hover:bg-emerald-100/70"
                   >

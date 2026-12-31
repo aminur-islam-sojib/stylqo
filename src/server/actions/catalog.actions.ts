@@ -5,6 +5,7 @@ import { z } from "zod";
 import { prisma } from "@/server/db/prisma";
 import { verifyStaffApi } from "@/server/auth/guards";
 import { slugify } from "@/lib/format";
+import { deleteStoredImage } from "@/server/adapters/storage.adapter";
 
 const categorySchema = z.object({
   id: z.string().optional(),
@@ -75,12 +76,20 @@ export async function saveCategoryAction(raw: z.infer<typeof categorySchema>) {
     };
 
     if (data.id) {
+      const prev = await prisma.category.findUnique({
+        where: { id: data.id },
+        select: { imageKey: true },
+      });
       await prisma.category.update({ where: { id: data.id }, data: payload });
+      if (prev?.imageKey && prev.imageKey !== payload.imageKey) {
+        await deleteStoredImage(prev.imageKey).catch(() => undefined);
+      }
     } else {
       await prisma.category.create({ data: payload });
     }
 
     revalidateTag("categories", "max");
+    revalidateTag("products", "max");
     revalidatePath("/admin/categories");
     return { ok: true };
   } catch {
@@ -92,10 +101,21 @@ export async function deleteCategoryAction(id: string) {
   const staff = await verifyStaffApi();
   if (!staff) return { ok: false, error: "Unauthorized" };
 
-  await prisma.category.delete({ where: { id } });
-  revalidateTag("categories", "max");
-  revalidatePath("/admin/categories");
-  return { ok: true };
+  try {
+    const deleted = await prisma.category.delete({
+      where: { id },
+      select: { imageKey: true },
+    });
+    if (deleted.imageKey) {
+      await deleteStoredImage(deleted.imageKey).catch(() => undefined);
+    }
+    revalidateTag("categories", "max");
+    revalidateTag("products", "max");
+    revalidatePath("/admin/categories");
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "Could not delete category." };
+  }
 }
 
 export async function saveCollectionAction(
@@ -127,12 +147,20 @@ export async function saveCollectionAction(
     };
 
     if (data.id) {
+      const prev = await prisma.collection.findUnique({
+        where: { id: data.id },
+        select: { bannerKey: true },
+      });
       await prisma.collection.update({ where: { id: data.id }, data: payload });
+      if (prev?.bannerKey && prev.bannerKey !== payload.bannerKey) {
+        await deleteStoredImage(prev.bannerKey).catch(() => undefined);
+      }
     } else {
       await prisma.collection.create({ data: payload });
     }
 
     revalidateTag("collections", "max");
+    revalidateTag("products", "max");
     revalidatePath("/admin/collections");
     return { ok: true };
   } catch {
@@ -144,8 +172,19 @@ export async function deleteCollectionAction(id: string) {
   const staff = await verifyStaffApi();
   if (!staff) return { ok: false, error: "Unauthorized" };
 
-  await prisma.collection.delete({ where: { id } });
-  revalidateTag("collections", "max");
-  revalidatePath("/admin/collections");
-  return { ok: true };
+  try {
+    const deleted = await prisma.collection.delete({
+      where: { id },
+      select: { bannerKey: true },
+    });
+    if (deleted.bannerKey) {
+      await deleteStoredImage(deleted.bannerKey).catch(() => undefined);
+    }
+    revalidateTag("collections", "max");
+    revalidateTag("products", "max");
+    revalidatePath("/admin/collections");
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "Could not delete collection." };
+  }
 }

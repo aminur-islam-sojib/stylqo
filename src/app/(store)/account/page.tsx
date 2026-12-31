@@ -21,6 +21,7 @@ async function AccountContent() {
     prisma.order.findMany({
       where: { userId: user.id },
       orderBy: { createdAt: "desc" },
+      take: 50,
       select: {
         id: true,
         orderNo: true,

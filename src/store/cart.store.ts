@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { MAX_QTY_PER_VARIANT } from "@/lib/order-rules";
 
 export interface CartItemSnapshot {
   variantId: string;
@@ -44,7 +45,7 @@ export const useCartStore = create<CartState>()(
           );
 
           if (existing) {
-            const nextQty = Math.min(incoming.maxStock, existing.qty + safeQty);
+            const nextQty = Math.min(incoming.maxStock, MAX_QTY_PER_VARIANT, existing.qty + safeQty);
             return {
               isOpen: true,
               items: state.items.map((i) =>
@@ -67,7 +68,7 @@ export const useCartStore = create<CartState>()(
               ...state.items,
               {
                 ...incoming,
-                qty: Math.min(incoming.maxStock, safeQty),
+                qty: Math.min(incoming.maxStock, MAX_QTY_PER_VARIANT, safeQty),
               },
             ],
           };
@@ -83,7 +84,7 @@ export const useCartStore = create<CartState>()(
           return {
             items: state.items.map((i) =>
               i.variantId === variantId
-                ? { ...i, qty: Math.min(i.maxStock, qty) }
+                ? { ...i, qty: Math.min(i.maxStock, MAX_QTY_PER_VARIANT, qty) }
                 : i,
             ),
           };

@@ -124,6 +124,15 @@ export async function createCouponAction(raw: z.infer<typeof couponSchema>) {
     return { ok: false, error: "Percentage cannot exceed 100%" };
   }
 
+  let parsedExpiresAt: Date | null = null;
+  if (data.expiresAt) {
+    const dt = new Date(data.expiresAt);
+    if (Number.isNaN(dt.getTime())) {
+      return { ok: false, error: "Invalid expiration date" };
+    }
+    parsedExpiresAt = dt;
+  }
+
   try {
     await prisma.coupon.create({
       data: {
@@ -133,7 +142,7 @@ export async function createCouponAction(raw: z.infer<typeof couponSchema>) {
         minOrderAmount: data.minOrderAmount ?? null,
         maxDiscount: data.maxDiscount ?? null,
         usageLimit: data.usageLimit ?? null,
-        expiresAt: data.expiresAt ? new Date(data.expiresAt) : null,
+        expiresAt: parsedExpiresAt,
         isActive: true,
       },
     });
