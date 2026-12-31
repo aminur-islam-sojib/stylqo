@@ -5,6 +5,7 @@ import { getWishlistIds } from "@/server/services/wishlist.service";
 import { StoreHeader } from "@/components/store/Home/store-header";
 import { StoreFooter } from "@/components/store/Home/store-footer";
 import { WishlistHydrator } from "@/components/store/Wishlist/wishlist-hydrator";
+import { StoreMotionProvider } from "@/components/store/motion/store-motion";
 
 function ServiceUnavailable() {
   return (
@@ -70,7 +71,8 @@ async function StoreShell({ children }: { children: React.ReactNode }) {
   const [settings, categories] = storeData;
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <StoreMotionProvider>
+      <div className="flex min-h-screen flex-col">
       <WishlistHydrator initialIds={wishlistIds} />
       <StoreHeader
         announcementBar={settings?.announcementBar}
@@ -85,7 +87,8 @@ async function StoreShell({ children }: { children: React.ReactNode }) {
         supportEmail={settings?.supportEmail}
         whatsappNumber={settings?.whatsappNumber}
       />
-    </div>
+      </div>
+    </StoreMotionProvider>
   );
 }
 

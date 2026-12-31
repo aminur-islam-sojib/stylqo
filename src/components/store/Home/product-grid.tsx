@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ProductCardDTO } from "@/types/catalog";
 import { ProductCard } from "./product-card";
+import { StaggerGrid, StaggerItem } from "@/components/store/motion/store-motion";
 
 interface ProductGridProps {
   products: ProductCardDTO[];
@@ -35,10 +36,12 @@ export function ProductGrid({
   }
 
   return (
-    <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
+    <StaggerGrid className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
       {products.map((product) => (
-        <ProductCard key={product.id} product={product} />
+        <StaggerItem key={product.id}>
+          <ProductCard product={product} />
+        </StaggerItem>
       ))}
-    </div>
+    </StaggerGrid>
   );
 }

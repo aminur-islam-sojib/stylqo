@@ -15,6 +15,7 @@ import { getActiveHeroSlides } from "@/server/services/hero.service";
 import { HeroCarousel } from "@/components/store/Home/hero-carousel";
 import { CollectionCard } from "@/components/store/Home/collection-card";
 import { ProductGrid } from "@/components/store/Home/product-grid";
+import { FadeIn } from "@/components/store/motion/store-motion";
 
 const TRUST_ITEMS = [
   {
@@ -89,7 +90,7 @@ export default async function HomePage() {
 
       {/* 4-Column Trust Strip with Vertical Hairlines */}
       <section className="border-b border-border bg-white">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 divide-border sm:grid-cols-4 sm:divide-x">
+        <FadeIn y={12} className="mx-auto grid max-w-7xl grid-cols-2 divide-border sm:grid-cols-4 sm:divide-x">
           {TRUST_ITEMS.map(({ icon: Icon, title, description }) => (
             <div
               key={title}
@@ -104,49 +105,56 @@ export default async function HomePage() {
               </div>
             </div>
           ))}
-        </div>
+        </FadeIn>
       </section>
 
       {/* Shop by Collection (4-Column Portrait Cards) */}
       {collections.length > 0 ? (
         <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-          <EyebrowSectionHeader
-            eyebrow="Explore Our"
-            title="Shop by Collection"
-            href="/shop"
-          />
-          <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+          <FadeIn>
+            <EyebrowSectionHeader
+              eyebrow="Explore Our"
+              title="Shop by Collection"
+              href="/shop"
+            />
+          </FadeIn>
+          <FadeIn delay={0.08} className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
             {collections.slice(0, 4).map((collection) => (
               <CollectionCard key={collection.id} collection={collection} />
             ))}
-          </div>
+          </FadeIn>
         </section>
       ) : null}
 
       {/* New Arrivals */}
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <EyebrowSectionHeader
-          eyebrow="The Latest"
-          title="New Arrivals"
-          href="/collection/new-arrivals"
-        />
+        <FadeIn>
+          <EyebrowSectionHeader
+            eyebrow="The Latest"
+            title="New Arrivals"
+            href="/collection/new-arrivals"
+          />
+        </FadeIn>
         <ProductGrid products={latestProducts} />
       </section>
 
       {/* Best Sellers */}
       {bestSellers.length > 0 ? (
         <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-          <EyebrowSectionHeader
-            eyebrow="Our Favorites"
-            title="Best Sellers"
-            href="/collection/best-sellers"
-          />
+          <FadeIn>
+            <EyebrowSectionHeader
+              eyebrow="Our Favorites"
+              title="Best Sellers"
+              href="/collection/best-sellers"
+            />
+          </FadeIn>
           <ProductGrid products={bestSellers} />
         </section>
       ) : null}
 
       {/* Editorial COD Promo Banner */}
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-20">
+        <FadeIn>
         <div className="relative overflow-hidden rounded-2xl bg-linear-to-r from-[#2E160A] via-[#3F2618] to-[#594A3E] px-8 py-14 text-white sm:px-14 sm:py-16   bg-[url('/images/image.png')] bg-cover bg-center bg-no-repeat">
           <div className="max-w-lg">
             <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-white/70">
@@ -168,6 +176,7 @@ export default async function HomePage() {
             </Link>
           </div>
         </div>
+        </FadeIn>
       </section>
     </div>
   );
