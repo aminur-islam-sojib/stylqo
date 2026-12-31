@@ -102,6 +102,16 @@ function checkMemoryRateLimit(params: {
   };
 }
 
+// Atomic INCR + EXPIRE on first hit + TTL read in one round-trip
+const RATE_LIMIT_LUA = `
+local current = redis.call("INCR", KEYS[1])
+if current == 1 then
+  redis.call("EXPIRE", KEYS[1], ARGV[1])
+end
+local ttl = redis.call("TTL", KEYS[1])
+return { current, ttl }
+`;
+
 export async function checkRateLimit(params: {
   key: string;
   limit: number;
@@ -118,13 +128,16 @@ export async function checkRateLimit(params: {
       await redis.connect();
     }
 
-    const current = await redis.incr(params.key);
-    if (current === 1) {
-      await redis.expire(params.key, params.windowSec);
-    }
+    const res = (await redis.eval(
+      RATE_LIMIT_LUA,
+      1,
+      params.key,
+      String(params.windowSec),
+    )) as [number | string, number | string];
+    const current = Number(res[0]);
+    const ttl = Number(res[1]);
 
     if (current > params.limit) {
-      const ttl = await redis.ttl(params.key);
       return {
         allowed: false,
         remaining: 0,

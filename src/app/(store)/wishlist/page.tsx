@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { prisma } from "@/server/db/prisma";
-import { getSession } from "@/server/auth/session";
+import { getCurrentUser } from "@/server/auth/guards";
 import { getWishlistIds } from "@/server/services/wishlist.service";
 import { ProductGrid } from "@/components/store/Home/product-grid";
 import { ProductGridSkeleton } from "@/components/store/Home/product-grid-skeleton";
@@ -13,8 +13,8 @@ export const metadata: Metadata = {
 };
 
 async function WishlistContent() {
-  const [session, wishlistIds] = await Promise.all([
-    getSession(),
+  const [user, wishlistIds] = await Promise.all([
+    getCurrentUser(),
     getWishlistIds(),
   ]);
 
@@ -81,7 +81,7 @@ async function WishlistContent() {
 
   return (
     <div className="space-y-6">
-      {!session ? (
+      {!user ? (
         <p className="rounded-lg border border-border bg-secondary/50 px-4 py-2.5 text-sm text-taupe">
           <Link
             href="/login?next=/wishlist"

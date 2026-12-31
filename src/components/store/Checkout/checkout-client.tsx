@@ -75,10 +75,16 @@ export function CheckoutClient({
   shippingZones,
   freeShippingMin,
   districts,
+  initialCustomer,
 }: {
   shippingZones: ShippingZoneOption[];
   freeShippingMin: number;
   districts: GeoDistrictOption[];
+  initialCustomer?: {
+    name: string;
+    phone: string;
+    email: string;
+  };
 }) {
   const router = useRouter();
   const items = useCartStore((s) => s.items);
@@ -88,13 +94,13 @@ export function CheckoutClient({
   const [openStep, setOpenStep] = useState<1 | 2 | 3>(1);
 
   // Step 1 fields
-  const [fullName, setFullName] = useState("");
-  const [phone, setPhone] = useState("");
+  const [fullName, setFullName] = useState(initialCustomer?.name ?? "");
+  const [phone, setPhone] = useState(initialCustomer?.phone ?? "");
   const [altPhone, setAltPhone] = useState("");
   const [district, setDistrict] = useState("Dhaka");
   const [area, setArea] = useState("");
   const [address, setAddress] = useState("");
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(initialCustomer?.email ?? "");
   const [note, setNote] = useState("");
   const [website, setWebsite] = useState(""); // honeypot
 

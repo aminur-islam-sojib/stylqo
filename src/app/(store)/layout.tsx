@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { prisma } from "@/server/db/prisma";
-import { getSession } from "@/server/auth/session";
+import { getCurrentUser } from "@/server/auth/guards";
 import { getWishlistIds } from "@/server/services/wishlist.service";
 import { StoreHeader } from "@/components/store/Home/store-header";
 import { StoreFooter } from "@/components/store/Home/store-footer";
@@ -41,9 +41,9 @@ async function StoreShell({ children }: { children: React.ReactNode }) {
     return null;
   });
 
-  const [storeData, session, wishlistIds] = await Promise.all([
+  const [storeData, user, wishlistIds] = await Promise.all([
     storeDataPromise,
-    getSession(),
+    getCurrentUser(),
     getWishlistIds(),
   ]);
   if (!storeData) return <ServiceUnavailable />;
@@ -56,7 +56,7 @@ async function StoreShell({ children }: { children: React.ReactNode }) {
       <StoreHeader
         announcementBar={settings?.announcementBar}
         categories={categories}
-        isLoggedIn={Boolean(session)}
+        isLoggedIn={Boolean(user)}
         wishlistCount={wishlistIds.length}
       />
       <main className="flex-1">{children}</main>

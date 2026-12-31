@@ -1,6 +1,7 @@
 import "server-only";
 import crypto from "crypto";
 import { prisma } from "@/server/db/prisma";
+import { getAuthSecret } from "@/lib/auth-config";
 import { ALLOWED_ORDER_TRANSITIONS } from "@/lib/constants";
 import { getAreasByDistrict } from "@/lib/bd-geo";
 import { normalizeBDPhone } from "@/lib/format";
@@ -32,7 +33,7 @@ function generateOrderNo(): string {
 
 export function hashIp(ip: string | null | undefined): string | null {
   if (!ip) return null;
-  const secret = process.env.AUTH_SECRET ?? "stylqo-fallback-salt";
+  const secret = getAuthSecret();
   return crypto.createHash("sha256").update(`${secret}:${ip}`).digest("hex");
 }
 
