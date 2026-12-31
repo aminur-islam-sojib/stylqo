@@ -28,6 +28,16 @@ function ServiceUnavailable() {
   );
 }
 
+function isNextDynamicSignal(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const digest = "digest" in error ? (error as { digest?: unknown }).digest : undefined;
+  return (
+    digest === "HANGING_PROMISE_REJECTION" ||
+    digest === "DYNAMIC_SERVER_USAGE" ||
+    (typeof digest === "string" && digest.startsWith("NEXT_"))
+  );
+}
+
 async function StoreShell({ children }: { children: React.ReactNode }) {
   const storeDataPromise = Promise.all([
     prisma.storeSetting.findUnique({ where: { id: "default" } }),
@@ -37,6 +47,7 @@ async function StoreShell({ children }: { children: React.ReactNode }) {
       select: { id: true, name: true, slug: true },
     }),
   ]).catch((error) => {
+    if (isNextDynamicSignal(error)) throw error;
     console.error("[StoreShell] Service connection failed:", error);
     return null;
   });
@@ -44,10 +55,12 @@ async function StoreShell({ children }: { children: React.ReactNode }) {
   const [storeData, user, wishlistIds] = await Promise.all([
     storeDataPromise,
     getCurrentUser().catch((error) => {
+      if (isNextDynamicSignal(error)) throw error;
       console.error("[StoreShell] Failed to load current user:", error);
       return null;
     }),
     getWishlistIds().catch((error) => {
+      if (isNextDynamicSignal(error)) throw error;
       console.error("[StoreShell] Failed to load wishlist:", error);
       return [] as string[];
     }),
