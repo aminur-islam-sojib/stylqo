@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { verifyStaffApi } from "@/server/auth/guards";
 import { createPresignedImageUpload } from "@/server/adapters/storage.adapter";
 
@@ -19,6 +20,21 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  const rate = await checkRateLimit({
+    key: `rl:upload:user:${user.id}`,
+    limit: 30,
+    windowSec: 600,
+  });
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Too many upload requests. Please try again shortly." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(rate.retryAfterSec) },
+      },
+    );
+  }
+
   const body = await req.json().catch(() => null);
   const parsed = presignSchema.safeParse(body);
   if (!parsed.success) {
@@ -32,7 +48,10 @@ export async function POST(req: Request) {
     const result = await createPresignedImageUpload(parsed.data);
     return NextResponse.json(result);
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Upload setup failed";
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("[uploads/presign] Failed to create upload URL:", err);
+    return NextResponse.json(
+      { error: "Could not prepare image upload. Please try again." },
+      { status: 500 },
+    );
   }
 }

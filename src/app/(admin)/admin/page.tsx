@@ -51,6 +51,17 @@ function getStatusBadge(status: string) {
   return "bg-violet-50 text-violet-700";
 }
 
+const DHAKA_DAY_FMT = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Dhaka",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+function toDhakaDateKey(date: Date): string {
+  return DHAKA_DAY_FMT.format(date);
+}
+
 function formatStatusLabel(status: string) {
   return status
     .toLowerCase()
@@ -106,7 +117,7 @@ async function DashboardContent({
     prisma.order.aggregate({
       where: {
         createdAt: { gte: prevStart, lt: start },
-        orderStatus: { not: "CANCELLED" },
+        orderStatus: { notIn: ["CANCELLED", "RETURNED"] },
       },
       _sum: { total: true },
     }),
@@ -132,6 +143,12 @@ async function DashboardContent({
     }),
     prisma.orderItem.groupBy({
       by: ["productName"],
+      where: {
+        order: {
+          createdAt: { gte: start },
+          orderStatus: { notIn: ["CANCELLED", "RETURNED"] },
+        },
+      },
       _sum: { qty: true },
       orderBy: { _sum: { qty: "desc" } },
       take: 4,
@@ -141,9 +158,9 @@ async function DashboardContent({
     }),
   ]);
 
-  // Totals (non-cancelled revenue per your choice)
+  // Totals (exclude cancelled and returned orders from net revenue)
   const nonCancelled = periodOrders.filter(
-    (o) => o.orderStatus !== "CANCELLED",
+    (o) => o.orderStatus !== "CANCELLED" && o.orderStatus !== "RETURNED",
   );
   const totalOrders = periodOrders.length;
   const totalRevenue = nonCancelled.reduce((sum, o) => sum + o.total, 0);
@@ -159,55 +176,67 @@ async function DashboardContent({
       ? Math.round(((totalRevenue - prevRevenue) / prevRevenue) * 100)
       : null;
 
-  // Build continuous chart series
+  // Build continuous chart series in Asia/Dhaka timezone
   const buckets = new Map<string, SalesPoint>();
+  const customerBuckets = new Map<string, Set<string>>();
   const monthly = range === "1y";
 
   if (monthly) {
     for (let i = 11; i >= 0; i--) {
       const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      const key = `${d.getFullYear()}-${d.getMonth()}`;
+      const key = toDhakaDateKey(d).slice(0, 7);
       buckets.set(key, {
-        label: d.toLocaleDateString("en-US", { month: "short" }),
+        label: d.toLocaleDateString("en-US", {
+          timeZone: "Asia/Dhaka",
+          month: "short",
+        }),
         revenue: 0,
         orders: 0,
       });
+      customerBuckets.set(key, new Set<string>());
     }
     for (const o of nonCancelled) {
-      const key = `${o.createdAt.getFullYear()}-${o.createdAt.getMonth()}`;
+      const key = toDhakaDateKey(o.createdAt).slice(0, 7);
       const b = buckets.get(key);
       if (b) {
         b.revenue += o.total;
         b.orders += 1;
       }
+      customerBuckets.get(key)?.add(o.phone);
     }
   } else {
     for (let i = 0; i < days; i++) {
       const d = new Date(start);
       d.setDate(start.getDate() + i);
-      const key = d.toISOString().slice(0, 10);
+      const key = toDhakaDateKey(d);
       buckets.set(key, {
         label: d.toLocaleDateString("en-US", {
+          timeZone: "Asia/Dhaka",
           month: "short",
           day: "numeric",
         }),
         revenue: 0,
         orders: 0,
       });
+      customerBuckets.set(key, new Set<string>());
     }
     for (const o of nonCancelled) {
-      const key = o.createdAt.toISOString().slice(0, 10);
+      const key = toDhakaDateKey(o.createdAt);
       const b = buckets.get(key);
       if (b) {
         b.revenue += o.total;
         b.orders += 1;
       }
+      customerBuckets.get(key)?.add(o.phone);
     }
   }
 
   const chartData = Array.from(buckets.values());
   const revSpark = chartData.slice(-10).map((p) => ({ value: p.revenue }));
   const ordSpark = chartData.slice(-10).map((p) => ({ value: p.orders }));
+  const custSpark = Array.from(customerBuckets.values())
+    .slice(-10)
+    .map((set) => ({ value: set.size }));
 
   return (
     <div className="space-y-6">
@@ -302,7 +331,7 @@ async function DashboardContent({
               <p className="text-xs text-taupe">Unique Customers</p>
             </div>
           </div>
-          <KpiSparkline id="customers" data={ordSpark} color="#2E160A" />
+          <KpiSparkline id="customers" data={custSpark} color="#2E160A" />
         </div>
 
         {/* Pending Orders (clickable) */}

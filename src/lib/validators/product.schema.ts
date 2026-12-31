@@ -16,8 +16,13 @@ export const variantInputSchema = z.object({
   expectedStockQty: z.number().int().min(0).optional(),
 });
 
+export const PRODUCT_IMAGE_KEY_PATTERN =
+  /^products\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.(?:jpg|png|webp)$/i;
+
 export const imageInputSchema = z.object({
-  objectKey: z.string().min(1),
+  objectKey: z
+    .string()
+    .regex(PRODUCT_IMAGE_KEY_PATTERN, "Invalid product image key"),
   altText: z.string().trim().max(150).optional(),
   colorTag: z.string().trim().max(40).optional(),
   isPrimary: z.boolean(),

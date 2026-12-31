@@ -11,7 +11,15 @@ const categorySchema = z.object({
   name: z.string().trim().min(2, "Name is required").max(80),
   slug: z.string().trim().max(100).optional(),
   description: z.string().trim().max(300).optional(),
-  imageKey: z.string().trim().min(1).nullable().optional(),
+  imageKey: z
+    .string()
+    .trim()
+    .regex(
+      /^categories\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.(?:jpg|png|webp)$/i,
+      "Invalid category image key",
+    )
+    .nullable()
+    .optional(),
   parentId: z.string().nullable().optional(),
   sortOrder: z.number().int().min(0).default(0),
   isActive: z.boolean().default(true),
@@ -22,7 +30,15 @@ const collectionSchema = z.object({
   name: z.string().trim().min(2, "Name is required").max(80),
   slug: z.string().trim().max(100).optional(),
   description: z.string().trim().max(300).optional(),
-  bannerKey: z.string().trim().nullable().optional(),
+  bannerKey: z
+    .string()
+    .trim()
+    .regex(
+      /^collections\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.(?:jpg|png|webp)$/i,
+      "Invalid collection banner key",
+    )
+    .nullable()
+    .optional(),
   sortOrder: z.number().int().min(0).default(0),
   isFeatured: z.boolean().default(false),
   isActive: z.boolean().default(true),

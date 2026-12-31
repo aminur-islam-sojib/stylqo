@@ -95,7 +95,11 @@ export async function requestPasswordResetAction(
       },
     });
 
-    await sendPasswordResetEmail({ to: user.email, resetUrl });
+    try {
+      await sendPasswordResetEmail({ to: user.email, resetUrl });
+    } catch (err) {
+      console.error("[password-reset] Failed to send reset email:", err);
+    }
   }
 
   // Always return the exact same message whether or not the account exists
@@ -115,6 +119,19 @@ export async function resetPasswordAction(
   if (!parsed.success) {
     return {
       error: parsed.error.issues[0]?.message ?? "Invalid password reset input",
+    };
+  }
+
+  const reqHeaders = await headers();
+  const ipHash = hashIp(getClientIpFromHeaders(reqHeaders)) ?? "unknown";
+  const resetRate = await checkRateLimit({
+    key: `rl:reset:ip:${ipHash}`,
+    limit: 10,
+    windowSec: 900, // 10 / 15 min per IP
+  });
+  if (!resetRate.allowed) {
+    return {
+      error: "Too many password reset attempts. Please try again in a few minutes.",
     };
   }
 

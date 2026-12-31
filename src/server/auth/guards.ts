@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { prisma } from "@/server/db/prisma";
 import { isSessionVersionValid } from "@/lib/auth-tokens";
@@ -14,7 +15,7 @@ export interface AuthUser {
   role: UserRole;
 }
 
-export async function getCurrentUser(): Promise<AuthUser | null> {
+export const getCurrentUser = cache(async (): Promise<AuthUser | null> => {
   const session = await getSession();
   if (!session) return null;
 
@@ -46,7 +47,7 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
     phone: user.phone,
     role: user.role,
   };
-}
+});
 
 /** For account pages like /account */
 export async function requireUser(nextPath?: string): Promise<AuthUser> {

@@ -26,9 +26,14 @@ export class OrderError extends Error {
   }
 }
 
+const ORDER_NO_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
 function generateOrderNo(): string {
-  const num = crypto.randomInt(100000, 999999);
-  return `STQ-${num}`;
+  let code = "";
+  for (let i = 0; i < 8; i++) {
+    code += ORDER_NO_ALPHABET[crypto.randomInt(0, ORDER_NO_ALPHABET.length)];
+  }
+  return `STQ-${code}`;
 }
 
 export function hashIp(ip: string | null | undefined): string | null {
@@ -315,15 +320,24 @@ export async function createCodOrder(
       }
     }
 
-    // 8. Generate unique orderNo
-    let orderNo = generateOrderNo();
+    // 8. Generate unique orderNo (fail loudly if all attempts collide)
+    let orderNo = "";
     for (let attempt = 0; attempt < 5; attempt++) {
+      const candidate = generateOrderNo();
       const exists = await tx.order.findUnique({
-        where: { orderNo },
+        where: { orderNo: candidate },
         select: { id: true },
       });
-      if (!exists) break;
-      orderNo = generateOrderNo();
+      if (!exists) {
+        orderNo = candidate;
+        break;
+      }
+    }
+    if (!orderNo) {
+      throw new OrderError(
+        "Could not generate a unique order number. Please try again.",
+        503,
+      );
     }
 
     // 9. Create Order + OrderItems + initial StatusHistory
