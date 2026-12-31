@@ -214,7 +214,7 @@ export function CheckoutClient({
       } else {
         setAppliedCoupon({
           code: data.code ?? code,
-          discount: Number(data.discount ?? 0),
+          discount: Number(data.discountAmount ?? data.discount ?? 0),
         });
         setCouponInput("");
       }
@@ -612,7 +612,7 @@ export function CheckoutClient({
 
               {freeShippingMin > 0 && !isFreeShipping && (
                 <p className="pt-1 text-xs text-taupe">
-                  Add {formatBDT(freeShippingMin - subtotal)} more to unlock
+                  Add {formatBDT(Math.max(0, freeShippingMin - (subtotal - discount)))} more to unlock
                   free delivery.
                 </p>
               )}
@@ -755,6 +755,14 @@ export function CheckoutClient({
               <input
                 value={couponInput}
                 onChange={(e) => setCouponInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    if (couponInput.trim() && !couponLoading) {
+                      handleApplyCoupon();
+                    }
+                  }
+                }}
                 placeholder="Enter coupon code"
                 className={inputCls}
               />
