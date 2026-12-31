@@ -1,5 +1,12 @@
 import Link from "next/link";
+import { cacheLife } from "next/cache";
 import { Logo } from "@/components/shared/logo";
+
+async function CurrentYear() {
+  "use cache";
+  cacheLife("days");
+  return new Date().getFullYear();
+}
 
 interface StoreFooterProps {
   tagline?: string | null;
@@ -79,7 +86,7 @@ export function StoreFooter({
       </div>
 
       <div className="border-t border-border px-4 py-5 text-center text-xs text-taupe">
-        © {new Date().getFullYear()} STYLQO. All rights reserved.
+        © <CurrentYear /> STYLQO. All rights reserved.
       </div>
     </footer>
   );

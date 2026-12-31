@@ -31,8 +31,12 @@ function ServiceUnavailable() {
 
 function isNextDynamicSignal(error: unknown): boolean {
   if (!error || typeof error !== "object") return false;
+  const name = "name" in error ? (error as { name?: unknown }).name : undefined;
+  const code = "code" in error ? (error as { code?: unknown }).code : undefined;
   const digest = "digest" in error ? (error as { digest?: unknown }).digest : undefined;
   return (
+    name === "AbortError" ||
+    code === 20 ||
     digest === "HANGING_PROMISE_REJECTION" ||
     digest === "DYNAMIC_SERVER_USAGE" ||
     (typeof digest === "string" && digest.startsWith("NEXT_"))
