@@ -51,7 +51,7 @@ function getS3Client(): { client: S3Client; bucket: string } {
 }
 
 export async function createPresignedImageUpload(params: {
-  folder: "products" | "categories" | "collections";
+  folder: "products" | "categories" | "collections" | "hero";
   contentType: string;
   sizeBytes: number;
 }) {

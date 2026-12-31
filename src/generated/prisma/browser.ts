@@ -43,6 +43,11 @@ export type Collection = Prisma.CollectionModel
  */
 export type Coupon = Prisma.CouponModel
 /**
+ * Model HeroSlide
+ * 
+ */
+export type HeroSlide = Prisma.HeroSlideModel
+/**
  * Model Order
  * 
  */

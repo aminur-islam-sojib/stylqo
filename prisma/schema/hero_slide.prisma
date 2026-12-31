@@ -1,0 +1,18 @@
+model HeroSlide {
+  id             String   @id @default(cuid())
+  eyebrow        String
+  title          String
+  description    String
+  outfitName     String
+  imageKey       String // S3 / R2 object key under hero/
+  primaryLabel   String
+  primaryHref    String
+  secondaryLabel String?
+  secondaryHref  String?
+  sortOrder      Int      @default(0)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+}

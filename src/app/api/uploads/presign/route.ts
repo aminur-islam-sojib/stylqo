@@ -5,7 +5,7 @@ import { verifyStaffApi } from "@/server/auth/guards";
 import { createPresignedImageUpload } from "@/server/adapters/storage.adapter";
 
 const presignSchema = z.object({
-  folder: z.enum(["products", "categories", "collections"]).default("products"),
+  folder: z.enum(["products", "categories", "collections", "hero"]).default("products"),
   contentType: z.enum(["image/jpeg", "image/png", "image/webp"]),
   sizeBytes: z
     .number()

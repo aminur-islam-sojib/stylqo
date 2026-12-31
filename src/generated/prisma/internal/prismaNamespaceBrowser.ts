@@ -56,6 +56,7 @@ export const ModelName = {
   Category: 'Category',
   Collection: 'Collection',
   Coupon: 'Coupon',
+  HeroSlide: 'HeroSlide',
   Order: 'Order',
   OrderItem: 'OrderItem',
   OrderStatusHistory: 'OrderStatusHistory',
@@ -157,6 +158,26 @@ export const CouponScalarFieldEnum = {
 } as const
 
 export type CouponScalarFieldEnum = (typeof CouponScalarFieldEnum)[keyof typeof CouponScalarFieldEnum]
+
+
+export const HeroSlideScalarFieldEnum = {
+  id: 'id',
+  eyebrow: 'eyebrow',
+  title: 'title',
+  description: 'description',
+  outfitName: 'outfitName',
+  imageKey: 'imageKey',
+  primaryLabel: 'primaryLabel',
+  primaryHref: 'primaryHref',
+  secondaryLabel: 'secondaryLabel',
+  secondaryHref: 'secondaryHref',
+  sortOrder: 'sortOrder',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HeroSlideScalarFieldEnum = (typeof HeroSlideScalarFieldEnum)[keyof typeof HeroSlideScalarFieldEnum]
 
 
 export const OrderScalarFieldEnum = {

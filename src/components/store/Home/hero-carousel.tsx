@@ -191,7 +191,7 @@ export function HeroCarousel({
             const isActive = i === index;
             return (
               <div
-                key={slide.modelSrc}
+                key={`${slide.modelSrc}-${i}`}
                 aria-hidden={!isActive}
                 className={cn(
                   "pointer-events-none absolute inset-x-0 bottom-0 top-2 flex items-end justify-center transition-all duration-950 ease-[cubic-bezier(0.22,1,0.36,1)] lg:top-6 lg:justify-end",

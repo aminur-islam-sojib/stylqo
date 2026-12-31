@@ -17,7 +17,7 @@ export interface UploadedImageItem {
 interface ImageUploaderProps {
   images: UploadedImageItem[];
   onChange: (images: UploadedImageItem[]) => void;
-  folder?: "products" | "categories" | "collections";
+  folder?: "products" | "categories" | "collections" | "hero";
   availableColors?: string[];
   multiple?: boolean;
 }

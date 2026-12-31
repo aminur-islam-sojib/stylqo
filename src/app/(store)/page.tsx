@@ -11,6 +11,7 @@ import {
   getFeaturedCollections,
   getProductsForGrid,
 } from "@/server/services/product.service";
+import { getActiveHeroSlides } from "@/server/services/hero.service";
 import { HeroCarousel } from "@/components/store/Home/hero-carousel";
 import { CollectionCard } from "@/components/store/Home/collection-card";
 import { ProductGrid } from "@/components/store/Home/product-grid";
@@ -69,8 +70,9 @@ function EyebrowSectionHeader({
 }
 
 export default async function HomePage() {
-  const [collections, newArrivals, bestSellers, fallbackLatest] =
+  const [heroSlides, collections, newArrivals, bestSellers, fallbackLatest] =
     await Promise.all([
+      getActiveHeroSlides(),
       getFeaturedCollections(),
       getCollectionProducts("new-arrivals", 4),
       getCollectionProducts("best-sellers", 4),
@@ -83,7 +85,7 @@ export default async function HomePage() {
   return (
     <div className="bg-background">
       {/* 3-Slide Editorial Hero */}
-      <HeroCarousel />
+      <HeroCarousel slides={heroSlides.length > 0 ? heroSlides : undefined} />
 
       {/* 4-Column Trust Strip with Vertical Hairlines */}
       <section className="border-b border-border bg-white">

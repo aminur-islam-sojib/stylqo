@@ -1,7 +1,7 @@
 import { getStoredImage } from "@/server/adapters/storage.adapter";
 
 const IMAGE_KEY_PATTERN =
-  /^(?:products|categories|collections)\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.(?:jpg|png|webp)$/i;
+  /^(?:products|categories|collections|hero)\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.(?:jpg|png|webp)$/i;
 
 export async function GET(request: Request) {
   const objectKey = new URL(request.url).searchParams.get("key");
